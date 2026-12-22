@@ -130,6 +130,35 @@ export async function command(
   }
   throw new ApiError(503, "COMMAND_FAILED", "Retry with the same key.");
 }
+function validateCurriculum(goalId: string, docs: Doc[]) {
+  const units = docs.filter((x) => x.type === "unit" && x.goalId === goalId),
+    visited = new Set<string>(),
+    active = new Set<string>();
+  for (const unit of units)
+    for (const id of unit.prerequisites) {
+      const prerequisite = find(docs, id, "unit");
+      if (prerequisite.goalId !== goalId)
+        throw new ApiError(
+          422,
+          "INVALID_PREREQUISITE",
+          "Prerequisites must belong to the same goal.",
+        );
+    }
+  function visit(unit: Doc) {
+    if (active.has(unit.id))
+      throw new ApiError(
+        422,
+        "CYCLIC_PREREQUISITE",
+        "Learning prerequisites must not contain cycles.",
+      );
+    if (visited.has(unit.id)) return;
+    active.add(unit.id);
+    for (const id of unit.prerequisites) visit(find(docs, id, "unit"));
+    active.delete(unit.id);
+    visited.add(unit.id);
+  }
+  units.forEach(visit);
+}
 function evaluateUnit(unit: Doc, reports: Doc[]) {
   const corrected = new Set(
     reports
@@ -650,8 +679,38 @@ export async function handle(
             .parse(raw);
           permit(actor, "curriculum:propose", data.goalId);
           find(fresh, data.goalId, "goal");
+          const targets = data.proposedChanges
+            .filter((x) => x.operation === "patch")
+            .map((change) => {
+              const target = find(
+                fresh,
+                change.entityId || "",
+                change.entityType,
+              );
+              if (
+                (target.type === "goal" ? target.id : target.goalId) !==
+                data.goalId
+              )
+                throw new ApiError(
+                  422,
+                  "RELATIONSHIP_MISMATCH",
+                  "Proposal targets must belong to the assigned goal.",
+                );
+              return {
+                id: target.id,
+                type: target.type,
+                version: target.version,
+              };
+            });
+          if (new Set(targets.map((x) => x.id)).size !== targets.length)
+            throw new ApiError(
+              422,
+              "DUPLICATE_TARGET",
+              "Combine changes for each curriculum target.",
+            );
           const doc = record("curriculumProposal", {
             ...data,
+            baseVersions: targets,
             status: "proposed",
             actorId: actor.id,
             recordedAt: new Date().toISOString(),
@@ -972,6 +1031,7 @@ export async function handle(
                 "Imported prerequisites must exist.",
               );
           }
+          validateCurriculum(goal.id, imported);
           return {
             changes: imported.map((doc) => ({ doc })),
             result: { goal: publicDoc(goal), ...progress(goal.id, imported) },
@@ -1145,7 +1205,18 @@ export async function handle(
           return {
             changes: [
               { doc: updated, previous: plan },
-              ...(plan.suggestedSessions || []).map((doc: Doc) => ({ doc })),
+              ...(plan.suggestedSessions || []).map((doc: Doc) => ({
+                doc: {
+                  ...doc,
+                  proposalSource: false,
+                  approvedPlanId: plan.id,
+                  notes:
+                    doc.notes ===
+                    "Proposed learning session; awaiting weekly plan approval."
+                      ? "Learning session from an approved weekly plan."
+                      : doc.notes,
+                },
+              })),
             ],
             result: publicDoc(updated),
           };
@@ -1162,6 +1233,19 @@ export async function handle(
               "PROPOSAL_APPLIED",
               "This proposal is already applied.",
             );
+          if (
+            proposal.proposedChanges.some(
+              (c: any) => c.operation === "patch",
+            ) &&
+            !proposal.baseVersions
+          )
+            throw new ApiError(
+              412,
+              "PROPOSAL_REFRESH_REQUIRED",
+              "Recreate this proposal using current curriculum versions.",
+            );
+          for (const target of proposal.baseVersions || [])
+            checkVersion(find(fresh, target.id, target.type), target.version);
           const working = [...fresh],
             changes: Change[] = [];
           for (const change of proposal.proposedChanges) {
@@ -1190,6 +1274,23 @@ export async function handle(
                   )
                 : change.data,
             );
+            if (
+              previous &&
+              (values.id !== previous.id ||
+                (kind === "unit" &&
+                  values.milestoneId !== previous.milestoneId))
+            )
+              throw new ApiError(
+                422,
+                "IMMUTABLE_LINK",
+                "Existing IDs and unit parent relationships cannot be changed.",
+              );
+            if (kind === "goal" && values.status === "completed")
+              throw new ApiError(
+                422,
+                "PROGRESS_DERIVED",
+                "Goal completion is derived from the saved learning criteria.",
+              );
             const doc = record(
               kind,
               {
@@ -1225,6 +1326,7 @@ export async function handle(
             );
             changes.push({ doc, previous });
           }
+          validateCurriculum(proposal.goalId, working);
           const updated = record(
             "curriculumProposal",
             {

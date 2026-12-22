@@ -98,3 +98,5 @@ The existing POST /api/v1/completions endpoint must use this same domain service
 - Meaningful integration tests: authorized reporting, cross-goal denial, mismatched IDs, identical retry, conflicting key reuse, stale version, duplicate unit completion by two agents, correction, milestone criteria, and immediate read-after-write in the assistant briefing.
 
 End-to-end acceptance: a trading tutor completes an assigned unit; the API commits it once; the website and the planning assistant show the same updated milestone; a technical tutor can update its own assigned curriculum but cannot modify the trading goal unless explicitly granted access.
+
+Curriculum proposals capture the versions of existing targets. Applying a reviewed proposal rejects newer target changes, preserves unit completion history and stable parent relationships, and validates prerequisite references and cycles. Recreate a stale proposal using fresh context.

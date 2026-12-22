@@ -452,6 +452,10 @@ test("weekly suggestions remain outside the calendar until approved and cannot a
   );
   assert.equal(result.status, 201);
   assert.equal((await store.all()).filter((x) => x.type === "event").length, 1);
+  assert.equal(
+    (await store.all()).find((x) => x.type === "event")!.approvedPlanId,
+    plan.id,
+  );
   const replay = await send(
     "weekly-plans/" + plan.id + "/approve",
     { expectedVersion: plan.version },
@@ -593,4 +597,158 @@ test("weekly approval detects a new calendar commitment after review", async () 
     ["weekly-plans", plan.id, "approve"],
   );
   assert.equal(approve.status, 412);
+});
+
+test("curriculum approval rejects newer target changes rather than overwriting them", async () => {
+  const { store, unit } = await setup();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const request = await handle(
+    new Request("http://localhost/api/v1/curriculum-proposals", {
+      method: "POST",
+      headers: { ...headers, "idempotency-key": "curriculum-plan" },
+      body: JSON.stringify({
+        goalId: "goal",
+        summary: "Rename the unit",
+        proposedChanges: [
+          {
+            entityType: "unit",
+            entityId: "unit",
+            operation: "patch",
+            data: { title: "Proposed title" },
+          },
+        ],
+      }),
+    }),
+    store,
+    ["curriculum-proposals"],
+  );
+  assert.equal(request.status, 201);
+  const plan = await request.json();
+  await store.commit([
+    {
+      doc: record("unit", { ...unit, title: "Newer title" }, unit),
+      previous: unit,
+    },
+  ]);
+  const result = await handle(
+    new Request(
+      "http://localhost/api/v1/curriculum-proposals/" + plan.id + "/apply",
+      {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": "apply-curriculum" },
+        body: JSON.stringify({ expectedVersion: plan.version }),
+      },
+    ),
+    store,
+    ["curriculum-proposals", plan.id, "apply"],
+  );
+  assert.equal(result.status, 412);
+  assert.equal(
+    (await store.all()).find((x) => x.id === "unit")!.title,
+    "Newer title",
+  );
+});
+test("reviewed curriculum changes cannot create prerequisite cycles", async () => {
+  const { store, unit } = await setup();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const next = record("unit", {
+    ...unit,
+    id: "unit-two",
+    title: "Second",
+    order: 1,
+    prerequisites: ["unit"],
+  });
+  await store.commit([{ doc: next }]);
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const request = await handle(
+    new Request("http://localhost/api/v1/curriculum-proposals", {
+      method: "POST",
+      headers: { ...headers, "idempotency-key": "cycle-plan" },
+      body: JSON.stringify({
+        goalId: "goal",
+        summary: "Invalid dependency",
+        proposedChanges: [
+          {
+            entityType: "unit",
+            entityId: "unit",
+            operation: "patch",
+            data: { prerequisites: ["unit-two"] },
+          },
+        ],
+      }),
+    }),
+    store,
+    ["curriculum-proposals"],
+  );
+  const plan = await request.json();
+  const result = await handle(
+    new Request(
+      "http://localhost/api/v1/curriculum-proposals/" + plan.id + "/apply",
+      {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": "apply-cycle" },
+        body: JSON.stringify({ expectedVersion: plan.version }),
+      },
+    ),
+    store,
+    ["curriculum-proposals", plan.id, "apply"],
+  );
+  assert.equal(result.status, 422);
+  assert.deepEqual(
+    (await store.all()).find((x) => x.id === "unit")!.prerequisites,
+    [],
+  );
+});
+test("a valid curriculum proposal applies and preserves recorded completion", async () => {
+  const { store, unit } = await setup();
+  await command(store, actor, "prior-completion", report(unit.version), (d) =>
+    learningReport(d, actor, report(unit.version)),
+  );
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const request = await handle(
+    new Request("http://localhost/api/v1/curriculum-proposals", {
+      method: "POST",
+      headers: { ...headers, "idempotency-key": "rename-plan" },
+      body: JSON.stringify({
+        goalId: "goal",
+        summary: "Rename",
+        proposedChanges: [
+          {
+            entityType: "unit",
+            entityId: "unit",
+            operation: "patch",
+            data: { title: "Updated title" },
+          },
+        ],
+      }),
+    }),
+    store,
+    ["curriculum-proposals"],
+  );
+  const plan = await request.json();
+  const response = await handle(
+    new Request(
+      "http://localhost/api/v1/curriculum-proposals/" + plan.id + "/apply",
+      {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": "rename-apply" },
+        body: JSON.stringify({ expectedVersion: plan.version }),
+      },
+    ),
+    store,
+    ["curriculum-proposals", plan.id, "apply"],
+  );
+  assert.equal(response.status, 201);
+  assert.equal(progress("goal", await store.all()).completedUnits, 1);
 });
