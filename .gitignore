@@ -1,0 +1,17 @@
+# Private local configuration and knowledge
+.env
+.env.*
+!.env.example
+private/
+/assistant-knowledge/
+*.local.json
+*.local.yaml
+*.local.yml
+*.local.bicepparam
+# Generated content
+node_modules/
+.next/
+dist/
+coverage/
+*.log
+.DS_Store
