@@ -752,3 +752,72 @@ test("a valid curriculum proposal applies and preserves recorded completion", as
   assert.equal(response.status, 201);
   assert.equal(progress("goal", await store.all()).completedUnits, 1);
 });
+
+test("partial event edits preserve omitted location and notes defaults", async () => {
+  const store = new MemoryStore();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const event = record("event", {
+    id: "event-detail",
+    title: "Example trip",
+    start: "2030-01-01T20:00:00Z",
+    end: "2030-01-01T22:00:00Z",
+    timezone: "UTC",
+    location: "Example airport",
+    notes: "Keep preparation notes.",
+    status: "scheduled",
+  });
+  await store.commit([{ doc: event }]);
+  const response = await handle(
+    new Request("http://localhost/api/v1/events/event-detail", {
+      method: "PATCH",
+      headers: {
+        authorization: "Bearer " + "a".repeat(64),
+        "content-type": "application/json",
+        "idempotency-key": "edit-end-zone",
+      },
+      body: JSON.stringify({
+        expectedVersion: event.version,
+        endTimezone: "America/Denver",
+      }),
+    }),
+    store,
+    ["events", "event-detail"],
+  );
+  assert.equal(response.status, 200);
+  const edited = await response.json();
+  assert.equal(edited.location, "Example airport");
+  assert.equal(edited.notes, "Keep preparation notes.");
+  assert.equal(edited.endTimezone, "America/Denver");
+});
+test("partial goal title edits preserve paused status and existing criteria", async () => {
+  const store = new MemoryStore();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const goal = record("goal", {
+    id: "goal-detail",
+    title: "Example",
+    description: "Keep context",
+    status: "paused",
+    successCriteria: "Keep outcome",
+    criteria: [{ id: "criterion", label: "Keep criterion", met: false }],
+  });
+  await store.commit([{ doc: goal }]);
+  const response = await handle(
+    new Request("http://localhost/api/v1/goals/goal-detail", {
+      method: "PATCH",
+      headers: {
+        authorization: "Bearer " + "a".repeat(64),
+        "content-type": "application/json",
+        "idempotency-key": "rename-goal",
+      },
+      body: JSON.stringify({ expectedVersion: goal.version, title: "Renamed" }),
+    }),
+    store,
+    ["goals", "goal-detail"],
+  );
+  assert.equal(response.status, 200);
+  const edited = await response.json();
+  assert.equal(edited.status, "paused");
+  assert.equal(edited.description, "Keep context");
+  assert.equal(edited.successCriteria, "Keep outcome");
+  assert.equal(edited.criteria.length, 1);
+});
