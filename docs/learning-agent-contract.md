@@ -1,6 +1,6 @@
 # Learning agent integration contract
 
-Status: required design for implementation. The endpoints below are proposed, not live. The repository's versioned OpenAPI document will be the executable contract.
+Status: implemented by the MVP API. See [OpenAPI](openapi.json) and [onboarding](learning-agent-onboarding.md) for schemas and usage. A deployment must be verified separately before claiming these endpoints are live.
 
 ## Purpose
 Any authorized learning agent, including trading and technical tutors, can retrieve its assigned curriculum and post actual learning updates. The website, the planning assistant, and every tutor see the same resulting progress. Agents use the website API, never direct Cosmos DB access or Markdown edits to change operational status.
