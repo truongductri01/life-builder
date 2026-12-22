@@ -13,6 +13,8 @@ Implement [the learning-agent integration contract](../../docs/learning-agent-co
 
 Publish OpenAPI schemas, a typed client, curl examples, and a copyable learning-agent onboarding template. Verify an authorized tutor update appears in both the website and assistant briefing and is not counted twice on retry or a second agent's report.
 
+For local GitHub or Azure authentication setup and permission checks, read [the authorization guide](../../docs/authorization-setup.md). Keep local sign-in distinct from CI identity setup.
+
 Maintain parameterized infrastructure, deployment/rollback scripts, GitHub validation workflows and deployment workflows, and health/telemetry documentation. Use the existing privately configured development resource group for development resources. Verify authentication, target scope, and runtime prerequisites before deployment.
 
 Use focused checks for recurrence and daylight saving, completion criteria, authorization boundaries, idempotency, stale writes, and corrections. Publish only reusable code, instructions, and sanitized templates. Report verified code, check, and deployment outcomes with remaining blockers.
