@@ -16,3 +16,5 @@ Publish OpenAPI schemas, a typed client, curl examples, and a copyable learning-
 Maintain parameterized infrastructure, deployment/rollback scripts, GitHub validation workflows and deployment workflows, and health/telemetry documentation. Use the existing privately configured development resource group for development resources. Verify authentication, target scope, and runtime prerequisites before deployment.
 
 Use focused checks for recurrence and daylight saving, completion criteria, authorization boundaries, idempotency, stale writes, and corrections. Publish only reusable code, instructions, and sanitized templates. Report verified code, check, and deployment outcomes with remaining blockers.
+
+Follow the repository's authorized branch-and-merge workflow in AGENTS.md. When autonomous merging is authorized, validate the branch, open a PR, and merge the exact checked head without waiting for owner review. Preserve a merge commit for rollback and report the result.

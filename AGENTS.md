@@ -5,3 +5,11 @@ Keep personal configuration outside this repository. Publish reusable applicatio
 Read relevant existing project instructions before editing. For application work, use skills/life-website-builder/SKILL.md and docs/learning-agent-contract.md. All clients must share one authenticated API and one completion/progress service. Deploy only to the privately configured authorized development resource group; do not create another group by default.
 
 Validate changed behavior and inspect the exact files being published. Report repository, checks, and deployment status based on verified outcomes.
+
+## Authorized branch and merge workflow
+
+For this repository, the owner authorizes agents to create branches, open pull requests, and merge validated changes into master without waiting for owner review. Use codex/ branch names by default.
+
+Run checks appropriate to the change and complete any required repository checks. Resolve conflicts before merging. If validation fails or repository rules block the merge, fix the problem or report the blocker; do not bypass protections. An absence of CI does not replace local validation.
+
+Prefer a merge commit to preserve the branch history and a clear rollback point. Merge the exact validated head commit. Keep master history intact; rollback a merged change through a revert commit in a new branch and the same validated merge workflow. Report the PR link, merge commit, checks, and any remaining limitations after merging.
