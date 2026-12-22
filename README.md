@@ -16,3 +16,7 @@ Recommended eventual layout:
 Install or load the skills using your runtime's supported mechanism. Supply knowledge paths, API credentials, Azure deployment values, and notification preferences privately. An instruction file alone does not create a scheduled agent.
 
 No application source or Azure infrastructure is included in this package yet; inspect the destination repository before implementing them.
+
+## Development authentication
+
+Follow [GitHub and Azure authorization setup](docs/authorization-setup.md) before repository publishing or Azure deployment. Supply deployment values privately; the guide contains placeholders only.
