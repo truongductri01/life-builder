@@ -43,7 +43,7 @@ def deploy(config_path, tag, stage):
     parameters={key:{'value':metadata[key]} for key in ['registryName','identityName','environmentName','cosmosEndpoint']}
     parameters.update({key:{'value':config[key]} for key in ['prefix','ownerTokenHash','sessionSecret']})
     parameters['imageTag']={'value':tag}
-    for key in ['emailConnectionString','emailSenderAddress','emailRecipient','emailTimezone','publicAppUrl']:
+    for key in ['appPasswordHash','emailConnectionString','emailSenderAddress','emailRecipient','emailTimezone','publicAppUrl']:
         if config.get(key): parameters[key]={'value':config[key]}
     if config.get('location'): parameters['location']={'value':config['location']}
     parameter_path=private/'app.parameters.json'; parameter_path.write_text(json.dumps({'parameters':parameters}))

@@ -22,6 +22,10 @@ export function ownerKey(value: string) {
   const hash = process.env.OWNER_TOKEN_HASH;
   return Boolean(hash && equal(digest(value), hash));
 }
+export function loginPassword(value: string) {
+  const hash = process.env.APP_PASSWORD_HASH || process.env.OWNER_TOKEN_HASH;
+  return Boolean(hash && equal(digest(value), hash));
+}
 function signingSecret() {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32)

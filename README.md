@@ -20,7 +20,7 @@ Install or load the skills using your runtime's supported mechanism. Supply know
 
 Use Node.js 22+ and pnpm 11.25.0. In web-app/, run pnpm install --frozen-lockfile. Copy .env.example to .env.local and supply private authentication values; explicitly enable STORE_MODE=file for local development. Run pnpm dev and open localhost:3000. Local data is written to ignored .data/. Production requires Cosmos DB and managed identity.
 
-Run pnpm typecheck, pnpm test, and pnpm build from web-app/ to validate. Read [deployment instructions](docs/deployment.md), [OpenAPI](docs/openapi.json), and [learning-agent onboarding](docs/learning-agent-onboarding.md). This development release uses private key-based sign-in; Entra browser sign-in is a planned improvement.
+Run pnpm typecheck, pnpm test, and pnpm build from web-app/ to validate. Read [deployment instructions](docs/deployment.md), [OpenAPI](docs/openapi.json), and [learning-agent onboarding](docs/learning-agent-onboarding.md). This development release uses a private browser password with a separate long API credential; Entra browser sign-in is a planned improvement.
 
 ## Development authentication
 

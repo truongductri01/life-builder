@@ -1,3 +1,4 @@
+import { attemptLogin } from "./login-guard";
 import { renderDailyEmail } from "./email-template";
 import { deliverEmail, emailConfigured } from "./email-delivery";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
@@ -19,7 +20,6 @@ import {
   onlyOwner,
   permit,
   publicDoc,
-  ownerKey,
   session,
 } from "./auth";
 import { calendar, date, range } from "./calendar";
@@ -381,10 +381,9 @@ export async function handle(
         reset: attempts && attempts.reset > now ? attempts.reset : now + 900000,
       });
       const data = z
-        .object({ token: z.string().min(16).max(500) })
+        .object({ token: z.string().min(4).max(500) })
         .parse(await body(request));
-      if (!ownerKey(data.token))
-        throw new ApiError(401, "INVALID_KEY", "The access key is not valid.");
+      await attemptLogin(store, data.token);
       const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
       return reply({ authenticated: true }, 200, {
         "set-cookie":

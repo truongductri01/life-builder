@@ -11,6 +11,8 @@ param ownerTokenHash string
 @secure()
 param sessionSecret string
 @secure()
+param appPasswordHash string = ''
+@secure()
 param emailConnectionString string = ''
 @secure()
 param emailSenderAddress string = ''
@@ -37,7 +39,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
       secrets: concat([
         { name: 'owner-hash', value: ownerTokenHash }
         { name: 'session-secret', value: sessionSecret }
-      ], empty(emailConnectionString) ? [] : [
+      ], empty(appPasswordHash) ? [] : [{ name: 'app-password-hash', value: appPasswordHash }], empty(emailConnectionString) ? [] : [
         { name: 'email-connection', value: emailConnectionString }
         { name: 'email-sender', value: emailSenderAddress }
         { name: 'email-recipient', value: emailRecipient }
@@ -56,7 +58,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
           { name: 'COSMOS_CONTAINER', value: 'records' }
           { name: 'OWNER_TOKEN_HASH', secretRef: 'owner-hash' }
           { name: 'SESSION_SECRET', secretRef: 'session-secret' }
-        ], empty(emailConnectionString) ? [] : [
+        ], empty(appPasswordHash) ? [] : [{ name: 'APP_PASSWORD_HASH', secretRef: 'app-password-hash' }], empty(emailConnectionString) ? [] : [
           { name: 'EMAIL_CONNECTION_STRING', secretRef: 'email-connection' }
           { name: 'EMAIL_SENDER_ADDRESS', secretRef: 'email-sender' }
           { name: 'DAILY_EMAIL_TO', secretRef: 'email-recipient' }

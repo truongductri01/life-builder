@@ -396,12 +396,12 @@ endpoint(
 components.Login = {
   type: "object",
   required: ["token"],
-  properties: { token: { type: "string", minLength: 16, maxLength: 500 } },
+  properties: { token: { type: "string", minLength: 4, maxLength: 500 } },
 };
 endpoint(
   "/api/v1/auth/session",
   "post",
-  "Exchange owner key for a signed HttpOnly cookie",
+  "Exchange the private app password for a signed HttpOnly cookie",
   "Login",
 );
 paths["/api/v1/auth/session"].post.security = [];

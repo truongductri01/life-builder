@@ -24,7 +24,9 @@ Bootstrap local authentication using [the authorization guide](authorization-set
 
 ## Sign-in and agent credentials
 
-The development release uses a long random private owner key. Only its SHA-256 hash is deployed. The browser exchanges the key for an eight-hour signed HttpOnly, SameSite=Strict cookie. Browser writes require the website origin. Owner/API keys are never stored in browser local storage.
+The browser uses a privately configured password. Only its SHA-256 hash is deployed through appPasswordHash; a separate long owner API key remains configured through ownerTokenHash. The browser exchanges its password for an eight-hour signed HttpOnly, SameSite=Strict cookie, and browser writes require the website origin. Passwords and API keys are not stored in browser local storage.
+
+Five failed password attempts trigger an account-wide 15-minute lockout backed by persistent storage, in addition to process-local throttling. This survives restarts and does not trust a client-provided IP to enforce the account limit. If appPasswordHash is omitted, local/legacy deployments can still use the long owner key for sign-in. A short browser password never becomes a bearer API credential. Entra interactive sign-in is still a planned improvement.
 
 The owner issues individual tutor credentials through the website or POST /api/v1/agents. Credentials are goal-scoped, independently revocable, and stored as hashes. The private session secret deterministically recovers a newly issued key on an idempotent replay; it must remain secret and stable. Rotate affected agent credentials when rotating this secret. Entra interactive sign-in is a planned improvement; this release must not be described as using it.
 
