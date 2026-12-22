@@ -110,7 +110,7 @@ if (mode === "weekly") {
         end: start.plus({ minutes: unit.durationMinutes || 30 }).toISO(),
         timezone: config.timezone,
         location: rhythm.location || "",
-        notes: "Proposed learning session; awaiting weekly plan approval.",
+        notes: "Learning session from weekly planning.",
       });
     }
   }

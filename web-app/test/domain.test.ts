@@ -452,6 +452,7 @@ test("weekly suggestions remain outside the calendar until approved and cannot a
   );
   assert.equal(result.status, 201);
   assert.equal((await store.all()).filter((x) => x.type === "event").length, 1);
+  assert.equal((await store.all()).find(x=>x.type==='event')!.approvedPlanId,plan.id);
   const replay = await send(
     "weekly-plans/" + plan.id + "/approve",
     { expectedVersion: plan.version },

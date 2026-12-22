@@ -1205,7 +1205,7 @@ export async function handle(
           return {
             changes: [
               { doc: updated, previous: plan },
-              ...(plan.suggestedSessions || []).map((doc: Doc) => ({ doc })),
+              ...(plan.suggestedSessions || []).map((doc: Doc) => ({doc:{...doc,proposalSource:false,approvedPlanId:plan.id,notes:doc.notes==='Proposed learning session; awaiting weekly plan approval.'?'Learning session from an approved weekly plan.':doc.notes}})),
             ],
             result: publicDoc(updated),
           };

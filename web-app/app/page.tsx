@@ -546,7 +546,7 @@ export default function Home() {
                       </span>
                       {(p.suggestedSessions || []).map((session: Item) => (
                         <p key={session.id}>
-                          Suggested:{" "}
+                          {p.status === "proposed" ? "Suggested" : "Planned"}:{" "}
                           {DateTime.fromISO(session.start)
                             .setZone(zone)
                             .toFormat("ccc, h:mm a")}{" "}
