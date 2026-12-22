@@ -14,3 +14,5 @@ For weekly planning, review actual work, upcoming commitments, availability, and
 Use scoped API credentials, idempotency keys, and version checks. Learning tutors report through the API; obtain their latest attributed updates rather than requiring messages between agents. For tutor integration, read [the learning-agent contract](../../docs/learning-agent-contract.md).
 
 Configure scheduled execution separately from these instructions. Local execution depends on runtime availability. Cloud execution requires an explicit knowledge synchronization mechanism. Send reports only through a configured, authorized channel. Keep personal knowledge and deployment configuration out of this skill and Git.
+
+When email delivery is configured and authorized, use the authenticated notification API after the daily briefing. Send only to the privately configured recipient. Include a clear Open Life Builder link in every daily/weekly response and in HTML and plain-text emails, use the deployed URL from private configuration, and report provider acceptance separately from inbox delivery. Retry with the same daily command key; do not create duplicate emails.
