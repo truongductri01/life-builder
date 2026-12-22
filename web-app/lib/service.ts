@@ -896,6 +896,7 @@ export async function handle(
             data.blocked = false;
           }
           if (createType === "event") {
+            if (data.endTimezone) date(data.end, data.endTimezone);
             if (
               date(data.end, data.timezone) <= date(data.start, data.timezone)
             )
@@ -996,6 +997,7 @@ export async function handle(
             existing,
           );
           if (patchType === "event") {
+            if (updated.endTimezone) date(updated.end, updated.endTimezone);
             if (
               date(updated.end, updated.timezone) <=
               date(updated.start, updated.timezone)
@@ -1190,6 +1192,7 @@ export async function handle(
                 "FORBIDDEN",
                 "A scoped agent must link proposed sessions to assigned goals.",
               );
+            if (input.endTimezone) date(input.end, input.endTimezone);
             const begin = date(input.start, input.timezone),
               finish = date(input.end, input.timezone);
             if (

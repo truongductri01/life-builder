@@ -61,6 +61,7 @@ export const schemas = {
       start: z.iso.datetime({ offset: true }),
       end: z.iso.datetime({ offset: true }),
       timezone: z.string().max(80),
+      endTimezone: z.string().max(80).optional(),
       location: z.string().max(500).default(""),
       goalId: id.optional(),
       learningUnitId: id.optional(),
