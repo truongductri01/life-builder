@@ -12,16 +12,22 @@ def run(args,logs,label,stdin=None,parse=False):
 def configure(path,repo):
     config=json.loads(path.read_text());logs=path.parent/'ci-logs';logs.mkdir(exist_ok=True)
     if len(repo.split('/'))!=2:raise ValueError('Use owner/repository.')
+    repo_info=run(['gh','api','repos/'+repo],logs,'repository',parse=True)
+    default_subject='repo:'+repo_info['owner']['login']+'@'+str(repo_info['owner']['id'])+'/'+repo_info['name']+'@'+str(repo_info['id'])+':environment:development'
+    subject=config.get('githubOidcSubject',default_subject)
     name=config['prefix']+'-deployer'
     apps=run(['az','ad','app','list','--filter',"displayName eq '"+name+"'",'--output','json'],logs,'app-list',parse=True)
     if len(apps)>1:raise RuntimeError('Multiple deployment apps match; resolve the private configuration.')
     app=apps[0] if apps else run(['az','ad','app','create','--display-name',name,'--sign-in-audience','AzureADMyOrg','--output','json'],logs,'app-create',parse=True)
     principals=run(['az','ad','sp','list','--filter',"appId eq '"+app['appId']+"'",'--output','json'],logs,'sp-list',parse=True)
     principal=principals[0] if principals else run(['az','ad','sp','create','--id',app['appId'],'--output','json'],logs,'sp-create',parse=True)
-    credential={'name':'github-development','issuer':'https://token.actions.githubusercontent.com','subject':'repo:'+repo+':environment:development','audiences':['api://AzureADTokenExchange']}
+    credential={'name':'github-development','issuer':'https://token.actions.githubusercontent.com','subject':subject,'audiences':['api://AzureADTokenExchange']}
     creds=run(['az','ad','app','federated-credential','list','--id',app['id'],'--output','json'],logs,'federation-list',parse=True)
     existing=next((x for x in creds if x['name']==credential['name']),None)
-    if existing and (existing.get('subject')!=credential['subject'] or existing.get('issuer')!=credential['issuer']):raise RuntimeError('Existing federation points elsewhere; do not overwrite it.')
+    if existing and existing.get('subject')!=credential['subject']:
+        if existing.get('subject')!='repo:'+repo+':environment:development' or existing.get('issuer')!=credential['issuer']:raise RuntimeError('Existing federation points elsewhere; do not overwrite it.')
+        file=path.parent/'github-federation.json';file.write_text(json.dumps(credential))
+        run(['az','ad','app','federated-credential','update','--id',app['id'],'--federated-credential-id',existing['id'],'--parameters','@'+str(file),'--output','json'],logs,'federation-update')
     if not existing:
         file=path.parent/'github-federation.json';file.write_text(json.dumps(credential))
         run(['az','ad','app','federated-credential','create','--id',app['id'],'--parameters','@'+str(file),'--output','json'],logs,'federation-create')

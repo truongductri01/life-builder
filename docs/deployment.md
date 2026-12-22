@@ -30,7 +30,7 @@ The owner issues individual tutor credentials through the website or POST /api/v
 
 ## GitHub deployment
 
-The deployment workflow is inactive until repository variable AZURE_DEPLOYMENT_ENABLED is true. Configure an Azure app/service principal with a GitHub federated credential restricted to the repository's development environment and Contributor permission on the development resource group. Store AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, and LIFE_DEPLOYMENT_JSON as environment/repository secrets, never source. No client secret is needed.
+The deployment workflow is inactive until repository variable AZURE_DEPLOYMENT_ENABLED is true. Configure an Azure app/service principal with a GitHub federated credential restricted to the repository's development environment and Contributor permission on the development resource group. Store AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, and LIFE_DEPLOYMENT_JSON as environment/repository secrets, never source. No client secret is needed. The setup derives the repository-ID-based GitHub OIDC subject used by this integration; a private githubOidcSubject override supports other subject templates. Verify the actual issued subject if login reports a mismatch.
 
 After core provisioning, run `python3 scripts/configure-ci.py --config <private-file> --repo <owner>/<repository>` to configure a repository/environment-restricted federated identity, resource-group-scoped Contributor access, protected GitHub secrets, and the enable flag. The script creates no client secret and keeps detailed setup output private.
 

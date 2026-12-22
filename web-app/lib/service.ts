@@ -988,7 +988,9 @@ export async function handle(
                 .default(
                   "Review scheduled commitments and next learning steps.",
                 ),
+              suggestedSessions: z.array(schemas.event).max(20).default([]),
             })
+            .strict()
             .parse(raw);
           const start = date(data.weekStart, data.timezone).startOf("day"),
             end = start.plus({ days: 7 });
@@ -996,38 +998,136 @@ export async function handle(
             (x) =>
               x.type === "event" &&
               x.status !== "cancelled" &&
+              visible(actor, x) &&
               date(x.start, data.timezone) >= start &&
               date(x.start, data.timezone) < end,
           );
-          const conflicts: string[][] = [];
-          for (let i = 0; i < events.length; i++)
-            for (let j = i + 1; j < events.length; j++)
+          const unitVersions: { id: string; version: string }[] = [];
+          const suggestedSessions = data.suggestedSessions.map((input) => {
+            if (input.goalId) {
+              permit(actor, "planning:propose", input.goalId);
+              parent(fresh, input);
+            } else if (!actor.owner && !actor.goalIds.includes("*"))
+              throw new ApiError(
+                403,
+                "FORBIDDEN",
+                "A scoped agent must link proposed sessions to assigned goals.",
+              );
+            const begin = date(input.start, input.timezone),
+              finish = date(input.end, input.timezone);
+            if (
+              begin < start ||
+              begin >= end ||
+              finish <= begin ||
+              finish > end
+            )
+              throw new ApiError(
+                422,
+                "INVALID_TIME",
+                "Suggested sessions must fall within the proposed week.",
+              );
+            if (input.learningUnitId) {
+              const unit = find(fresh, input.learningUnitId, "unit");
+              unitVersions.push({ id: unit.id, version: unit.version });
+            }
+            const event = record("event", {
+              ...input,
+              start: begin.toUTC().toISO(),
+              end: finish.toUTC().toISO(),
+              status: "scheduled",
+              proposalSource: true,
+            });
+            if (fresh.some((x) => x.id === event.id))
+              throw new ApiError(
+                409,
+                "ID_EXISTS",
+                "A suggested occurrence ID already exists.",
+              );
+            return event;
+          });
+          if (
+            new Set(suggestedSessions.map((x) => x.id)).size !==
+            suggestedSessions.length
+          )
+            throw new ApiError(
+              422,
+              "DUPLICATE_SESSION",
+              "Suggested session IDs must be distinct.",
+            );
+          const combined = [...events, ...suggestedSessions],
+            conflicts: string[][] = [];
+          for (let i = 0; i < combined.length; i++)
+            for (let j = i + 1; j < combined.length; j++)
               if (
-                events[i].start < events[j].end &&
-                events[j].start < events[i].end
+                combined[i].start < combined[j].end &&
+                combined[j].start < combined[i].end
               )
-                conflicts.push([events[i].id, events[j].id]);
+                conflicts.push([combined[i].id, combined[j].id]);
           const plan = record("weeklyPlan", {
-            ...data,
+            weekStart: data.weekStart,
+            timezone: data.timezone,
+            summary: data.summary,
             status: "proposed",
             events: events.map((e) => ({ id: e.id, version: e.version })),
+            suggestedSessions,
+            unitVersions,
             conflicts,
             createdAt: new Date().toISOString(),
           });
           return { changes: [{ doc: plan }], result: publicDoc(plan) };
         }
         if (path.startsWith("weekly-plans/") && segments[2] === "approve") {
+          const input = z
+            .object({
+              expectedVersion: z.string(),
+              acceptConflicts: z.boolean().default(false),
+            })
+            .strict()
+            .parse(raw);
           const plan = find(fresh, segments[1], "weeklyPlan");
-          checkVersion(plan, raw.expectedVersion);
+          checkVersion(plan, input.expectedVersion);
           if (plan.status !== "proposed")
             throw new ApiError(
               409,
               "PLAN_ALREADY_APPLIED",
               "This plan is not awaiting approval.",
             );
+          const weekStart = date(plan.weekStart, plan.timezone).startOf("day"),
+            weekEnd = weekStart.plus({ days: 7 });
+          const currentEvents = fresh.filter(
+            (x) =>
+              x.type === "event" &&
+              x.status !== "cancelled" &&
+              visible(actor, x) &&
+              date(x.start, plan.timezone) >= weekStart &&
+              date(x.start, plan.timezone) < weekEnd,
+          );
+          if (
+            currentEvents.length !== plan.events.length ||
+            currentEvents.some(
+              (x) => !plan.events.some((e: any) => e.id === x.id),
+            )
+          )
+            throw new ApiError(
+              412,
+              "CALENDAR_CHANGED",
+              "Calendar commitments changed; recreate and review the plan.",
+            );
           for (const event of plan.events)
             checkVersion(find(fresh, event.id, "event"), event.version);
-          if (plan.conflicts.length && !raw.acceptConflicts)
+          for (const unit of plan.unitVersions || []) {
+            const current = find(fresh, unit.id, "unit");
+            permit(actor, "planning:approve", current.goalId);
+            checkVersion(current, unit.version);
+          }
+          for (const event of plan.suggestedSessions || [])
+            if (fresh.some((x) => x.id === event.id))
+              throw new ApiError(
+                409,
+                "SESSION_EXISTS",
+                "A proposed occurrence ID now exists; recreate the proposal.",
+              );
+          if (plan.conflicts.length && !input.acceptConflicts)
             throw new ApiError(
               409,
               "PLAN_CONFLICTS",
@@ -1043,7 +1143,10 @@ export async function handle(
             plan,
           );
           return {
-            changes: [{ doc: updated, previous: plan }],
+            changes: [
+              { doc: updated, previous: plan },
+              ...(plan.suggestedSessions || []).map((doc: Doc) => ({ doc })),
+            ],
             result: publicDoc(updated),
           };
         }

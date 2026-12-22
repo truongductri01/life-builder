@@ -544,6 +544,15 @@ export default function Home() {
                         {statusLabel(p.status)} · {p.events.length} events ·{" "}
                         {p.conflicts.length} overlaps
                       </span>
+                      {(p.suggestedSessions || []).map((session: Item) => (
+                        <p key={session.id}>
+                          Suggested:{" "}
+                          {DateTime.fromISO(session.start)
+                            .setZone(zone)
+                            .toFormat("ccc, h:mm a")}{" "}
+                          · {session.title}
+                        </p>
+                      ))}
                       {p.status === "proposed" && (
                         <button
                           disabled={busy}
