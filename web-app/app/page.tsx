@@ -209,12 +209,13 @@ export default function Home() {
             A calm place to plan your time and make progress on what matters.
           </p>
           <form onSubmit={login}>
-            <Field label="Private access key">
+            <Field label="Password">
               <input
                 type="password"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 autoComplete="current-password"
+                minLength={4}
                 required
               />
             </Field>
@@ -226,8 +227,8 @@ export default function Home() {
             </p>
           )}
           <small>
-            Your key stays out of the public repository. This development
-            release uses key-based sign-in.
+            Your password stays private. Repeated failed attempts are
+            temporarily blocked.
           </small>
         </div>
       </main>

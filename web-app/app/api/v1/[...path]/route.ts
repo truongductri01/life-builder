@@ -7,7 +7,7 @@ async function route(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await context.params;
-  // Health and login do not access persistent data.
+  // Health does not access persistent data; login attempts use a persistent guard.
   const lazy = {
     all: () => getStore().all(),
     commit: (changes: Parameters<ReturnType<typeof getStore>["commit"]>[0]) =>
