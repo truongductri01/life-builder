@@ -43,7 +43,7 @@ const time = (value) =>
 const lines = [
   `# ${mode === "weekly" ? "Weekly planning" : "Daily briefing"} — ${today}`,
   "",
-  `Retrieved: ${briefing.retrievedAt}. Timezone: ${config.timezone}.`,
+  `Retrieved: ${briefing.retrievedAt}. Timezone: ${config.timezone}. Source: ${config.url}.`,
   "",
   "## Prepare ahead",
   "",
