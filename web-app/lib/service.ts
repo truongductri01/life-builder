@@ -943,7 +943,10 @@ export async function handle(
           checkVersion(existing, raw.expectedVersion);
           const { expectedVersion, ...patch } = raw;
           const schema = (schemas[patchType] as any).partial();
-          const values = schema.parse(patch);
+          const parsed = schema.parse(patch);
+          const values = Object.fromEntries(
+            Object.entries(parsed).filter(([key]) => Object.hasOwn(patch, key)),
+          ) as Record<string, any>;
           if (
             (values.id && values.id !== existing.id) ||
             (values.goalId && values.goalId !== existing.goalId) ||

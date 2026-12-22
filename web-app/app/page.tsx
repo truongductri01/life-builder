@@ -215,6 +215,8 @@ export default function Home() {
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 autoComplete="current-password"
+                name="password"
+                enterKeyHint="go"
                 minLength={4}
                 required
               />
