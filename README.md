@@ -27,3 +27,5 @@ Run pnpm typecheck, pnpm test, and pnpm build from web-app/ to validate. Read [d
 Follow [GitHub and Azure authorization setup](docs/authorization-setup.md) before repository publishing or Azure deployment. Supply deployment values privately; the guide contains placeholders only.
 
 See [local assistant scheduling](docs/assistant-scheduling.md) for daily briefs and reviewable weekly learning plans.
+
+See [daily email notifications](docs/email-notifications.md) for the private sender setup, authenticated preview/send API, and delivery deduplication.

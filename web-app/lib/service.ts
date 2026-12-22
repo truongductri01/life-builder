@@ -1,3 +1,5 @@
+import { renderDailyEmail } from "./email-template";
+import { deliverEmail, emailConfigured } from "./email-delivery";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { DateTime } from "luxon";
 import { z } from "zod";
@@ -406,6 +408,67 @@ export async function handle(
         actorId: actor.id,
         owner: actor.owner,
       });
+    async function currentBriefing(dateValue: string, timezone: string) {
+      const target = new URL(request.url);
+      target.pathname = "/api/v1/assistant/briefing";
+      target.search = new URLSearchParams({
+        date: dateValue,
+        timezone,
+      }).toString();
+      const response = await handle(
+        new Request(target.toString(), { headers: request.headers }),
+        store,
+        ["assistant", "briefing"],
+      );
+      if (!response.ok)
+        throw new ApiError(
+          response.status,
+          "BRIEFING_UNAVAILABLE",
+          "Could not retrieve current briefing data.",
+        );
+      return response.json();
+    }
+    if (path === "notifications/email/preview" && method === "GET") {
+      permit(actor, "notifications:send");
+      const timezone =
+        process.env.EMAIL_TIMEZONE || url.searchParams.get("timezone") || "UTC";
+      const dateValue =
+        url.searchParams.get("date") ||
+        DateTime.now().setZone(timezone).toISODate()!;
+      z.iso.date().parse(dateValue);
+      const template = renderDailyEmail(
+        await currentBriefing(dateValue, timezone),
+        process.env.PUBLIC_APP_URL || new URL(request.url).origin,
+      );
+      return new Response(template.html, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+          "content-security-policy":
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+        },
+      });
+    }
+    if (path === "notifications/status" && method === "GET") {
+      onlyOwner(actor);
+      return reply({
+        emailConfigured: emailConfigured(),
+        timezone: process.env.EMAIL_TIMEZONE || "UTC",
+        date: DateTime.now()
+          .setZone(process.env.EMAIL_TIMEZONE || "UTC")
+          .toISODate(),
+        recent: docs
+          .filter((x) => x.type === "emailNotification")
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 10)
+          .map((x) => ({
+            id: x.id,
+            date: x.date,
+            status: x.state,
+            acceptedAt: x.acceptedAt || null,
+          })),
+      });
+    }
     if (method === "GET") {
       if (path === "goals") {
         permit(actor, "learning:read");
@@ -587,6 +650,60 @@ export async function handle(
     }
     const raw = await body(request),
       key = request.headers.get("idempotency-key");
+    if (path === "notifications/email" && method === "POST") {
+      permit(actor, "notifications:send");
+      permit(actor, "assistant:read");
+      const input = z
+        .object({ date: z.iso.date(), timezone: z.string().max(80) })
+        .strict()
+        .parse(raw);
+      if (!emailConfigured())
+        throw new ApiError(
+          503,
+          "EMAIL_NOT_CONFIGURED",
+          "Email delivery is not configured.",
+        );
+      const zone = process.env.EMAIL_TIMEZONE || input.timezone;
+      const currentDate = DateTime.now().setZone(zone).toISODate();
+      if (!currentDate || input.timezone !== zone || input.date !== currentDate)
+        throw new ApiError(
+          422,
+          "EMAIL_DATE_MISMATCH",
+          "Daily email can be sent only for today in the configured timezone. Use preview for another date.",
+        );
+      const id =
+        "email-daily-" +
+        input.date +
+        "-" +
+        digest(process.env.DAILY_EMAIL_TO!).slice(0, 16);
+      const content = renderDailyEmail(
+        await currentBriefing(input.date, zone),
+        process.env.PUBLIC_APP_URL!,
+      );
+      await command(
+        store,
+        actor,
+        key,
+        { method, path, body: input },
+        (fresh) => {
+          const existing = fresh.find((x) => x.id === id);
+          if (existing) return { changes: [], result: { id } };
+          const doc = record("emailNotification", {
+            id,
+            ...input,
+            ...content,
+            state: "queued",
+            operationId: randomUUID(),
+            actorId: actor.id,
+            createdAt: new Date().toISOString(),
+            attempts: 0,
+          });
+          return { changes: [{ doc }], result: { id } };
+        },
+      );
+      const delivery = await deliverEmail(store, id);
+      return reply(delivery, delivery.status === "pending" ? 202 : 200);
+    }
     const result = await command(
       store,
       actor,

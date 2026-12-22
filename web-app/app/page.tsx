@@ -65,7 +65,11 @@ export default function Home() {
     [selected, setSelected] = useState<Item | null>(null),
     [modal, setModal] = useState(""),
     [newToken, setNewToken] = useState(""),
-    [proposals, setProposals] = useState<Item[]>([]);
+    [proposals, setProposals] = useState<Item[]>([]),
+    [emailStatus, setEmailStatus] = useState<Item>({
+      emailConfigured: false,
+      recent: [],
+    });
   const start = DateTime.fromISO(anchor, { zone }).startOf(
       mode === "month" ? "month" : "week",
     ),
@@ -89,7 +93,7 @@ export default function Home() {
     ).length,
     total = units.filter((x) => x.required).length;
   async function refresh() {
-    const [g, c, a, p, cp] = await Promise.all([
+    const [g, c, a, p, cp, n] = await Promise.all([
       api("goals"),
       api(
         `calendar?from=${gridStart.toISODate()}&to=${end.toISODate()}&timezone=${encodeURIComponent(zone)}`,
@@ -97,6 +101,7 @@ export default function Home() {
       api("agents"),
       api("weekly-plans"),
       api("curriculum-proposals"),
+      api("notifications/status"),
     ]);
     setGoals(g);
     setEvents(c.events);
@@ -104,6 +109,7 @@ export default function Home() {
     setAgents(a);
     setPlans(p);
     setProposals(cp);
+    setEmailStatus(n);
     setSelected((prev) =>
       prev ? c.events.find((e: Item) => e.id === prev.id) || null : null,
     );
@@ -810,7 +816,54 @@ export default function Home() {
               )}
             </section>
             <section className="card">
-              <h2>Curriculum proposals</h2>
+              <h2>Email delivery</h2>
+              <p className="muted">
+                {emailStatus.emailConfigured
+                  ? "Daily email is enabled. Your assistant sends a formatted briefing with an app link."
+                  : "Email delivery is not configured yet."}
+              </p>
+              {emailStatus.emailConfigured && (
+                <>
+                  <a
+                    href={`/api/v1/notifications/email/preview?date=${emailStatus.date || today}&timezone=${encodeURIComponent(emailStatus.timezone || zone)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Preview today's email
+                  </a>
+                  <button
+                    className="secondary section-space"
+                    disabled={busy}
+                    onClick={() =>
+                      act(async () => {
+                        const result = await api(
+                          "notifications/email",
+                          "POST",
+                          {
+                            date: emailStatus.date || today,
+                            timezone: emailStatus.timezone || zone,
+                          },
+                        );
+                        setNotice(
+                          result.alreadySent
+                            ? "Today's email was already accepted for delivery."
+                            : result.status === "pending"
+                              ? "Email delivery is in progress."
+                              : "Email accepted for delivery.",
+                        );
+                      })
+                    }
+                  >
+                    Send today's briefing
+                  </button>
+                  {(emailStatus.recent || []).slice(0, 3).map((item: Item) => (
+                    <p className="muted" key={item.id}>
+                      {item.date} · {item.status}
+                    </p>
+                  ))}
+                </>
+              )}
+              <h2 className="section-space">Curriculum proposals</h2>
               {proposals.map((p) => (
                 <div className="plan" key={p.id}>
                   <h3>{p.summary}</h3>

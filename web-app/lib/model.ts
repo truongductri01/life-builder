@@ -166,6 +166,7 @@ export const schemas = {
             "assistant:read",
             "planning:propose",
             "planning:approve",
+            "notifications:send",
           ]),
         )
         .min(1),

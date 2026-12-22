@@ -422,6 +422,54 @@ paths["/api/v1/health"] = {
     responses: { 200: { description: "Running application" } },
   },
 };
+components.EmailRequest = {
+  type: "object",
+  required: ["date", "timezone"],
+  additionalProperties: false,
+  properties: {
+    date: { type: "string", format: "date" },
+    timezone: { type: "string" },
+  },
+};
+endpoint(
+  "/api/v1/notifications/email",
+  "post",
+  "Send today's briefing to the fixed private recipient",
+  "EmailRequest",
+  [],
+  {
+    type: "object",
+    properties: {
+      id: { type: "string" },
+      date: { type: "string", format: "date" },
+      status: { enum: ["accepted", "pending", "retryable"] },
+      operationId: { type: "string" },
+      alreadySent: { type: "boolean" },
+    },
+  },
+);
+paths["/api/v1/notifications/email"].post.responses["200"] =
+  paths["/api/v1/notifications/email"].post.responses["201"];
+delete paths["/api/v1/notifications/email"].post.responses["201"];
+paths["/api/v1/notifications/email"].post.responses["202"] = {
+  description: "Delivery is already in progress",
+};
+endpoint(
+  "/api/v1/notifications/status",
+  "get",
+  "Owner reads email configuration and recent acceptance status",
+);
+endpoint(
+  "/api/v1/notifications/email/preview",
+  "get",
+  "Authenticated HTML preview without sending",
+  undefined,
+  ["date", "timezone"],
+);
+paths["/api/v1/notifications/email/preview"].get.responses["200"] = {
+  description: "Rendered briefing email",
+  content: { "text/html": { schema: { type: "string" } } },
+};
 writeFileSync(
   "../docs/openapi.json",
   JSON.stringify(

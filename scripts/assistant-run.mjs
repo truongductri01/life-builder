@@ -147,6 +147,7 @@ if (mode === "weekly") {
     "Review the proposal in the website before approving. Add or adjust learning rhythms to fit availability; this run does not approve a plan automatically.",
   );
 }
+lines.push("", `[Open Life Builder](${config.url})`);
 const directory = join(
   config.knowledgeDir,
   mode === "weekly" ? "plans" : "briefings",
@@ -156,3 +157,23 @@ const target = join(directory, today + "-" + mode + ".md");
 await writeFile(target, lines.join("\n") + "\n");
 console.log(lines.join("\n"));
 console.log("\nSaved to the private knowledge folder.");
+
+if (mode === "daily" && config.sendDailyEmail) {
+  const delivery = await client.request("notifications/email", {
+    method: "POST",
+    key: "daily-email-" + today,
+    body: { date: today, timezone: config.timezone },
+  });
+  const label = delivery.alreadySent
+    ? "Already accepted earlier today"
+    : delivery.status;
+  await writeFile(
+    target,
+    lines.join("\n") + "\n\nEmail delivery: " + label + ".\n",
+  );
+  console.log(
+    "Email delivery: " +
+      label +
+      ". Provider acceptance does not guarantee inbox delivery.",
+  );
+}
