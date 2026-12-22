@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
-    "openapi": "tsx scripts/openapi.ts"
+    "openapi": "tsx scripts/openapi.ts",
+    "format:check": "prettier --check app lib scripts test next.config.ts tsconfig.json package.json"
   },
   "dependencies": {
     "@azure/cosmos": "^4.6.0",
