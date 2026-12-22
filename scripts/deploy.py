@@ -38,7 +38,7 @@ def deploy(config_path, tag, stage):
             deployment=run(['deployment','group','show',*common,'--name','life-core','--output','json'],logdir,'core-read',True)
             metadata={key:value['value'] for key,value in deployment['properties']['outputs'].items()}
     print('Building the release image in Azure…',flush=True)
-    run(['acr','build','--subscription',config['subscriptionId'],'--registry',metadata['registryName'],'--image','life-builder:'+tag,'--file','Dockerfile',str(ROOT/'web-app'),'--output','json'],logdir,'image')
+    run(['acr','build','--subscription',config['subscriptionId'],'--registry',metadata['registryName'],'--image','life-builder:'+tag,'--file',str(ROOT/'web-app/Dockerfile'),str(ROOT/'web-app'),'--output','json'],logdir,'image')
     print('Deploying the application…',flush=True)
     parameters={key:{'value':metadata[key]} for key in ['registryName','identityName','environmentName','cosmosEndpoint']}
     parameters.update({key:{'value':config[key]} for key in ['prefix','ownerTokenHash','sessionSecret']})

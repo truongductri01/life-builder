@@ -406,3 +406,191 @@ test("recurring learning assigns distinct unfinished units without inventing com
   );
   assert.equal(progress("goal", await store.all()).completedUnits, 0);
 });
+
+test("weekly suggestions remain outside the calendar until approved and cannot apply twice", async () => {
+  const { store } = await setup();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const send = (path: string, data: unknown, key: string) =>
+    handle(
+      new Request("http://localhost/api/v1/" + path, {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": key },
+        body: JSON.stringify(data),
+      }),
+      store,
+      path.split("/"),
+    );
+  const proposal = await send(
+    "weekly-plans/proposals",
+    {
+      weekStart: "2030-01-07",
+      timezone: "UTC",
+      suggestedSessions: [
+        {
+          title: "Suggested practice",
+          goalId: "goal",
+          learningUnitId: "unit",
+          start: "2030-01-08T20:00:00Z",
+          end: "2030-01-08T20:30:00Z",
+          timezone: "UTC",
+        },
+      ],
+    },
+    "proposal",
+  );
+  assert.equal(proposal.status, 201);
+  const plan = await proposal.json();
+  assert.equal((await store.all()).filter((x) => x.type === "event").length, 0);
+  const result = await send(
+    "weekly-plans/" + plan.id + "/approve",
+    { expectedVersion: plan.version },
+    "approval",
+  );
+  assert.equal(result.status, 201);
+  assert.equal((await store.all()).filter((x) => x.type === "event").length, 1);
+  const replay = await send(
+    "weekly-plans/" + plan.id + "/approve",
+    { expectedVersion: plan.version },
+    "approval",
+  );
+  assert.equal(replay.status, 201);
+  assert.equal((await store.all()).filter((x) => x.type === "event").length, 1);
+});
+test("weekly approval rejects a newer learning-unit version", async () => {
+  const { store, unit } = await setup();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const response = await handle(
+    new Request("http://localhost/api/v1/weekly-plans/proposals", {
+      method: "POST",
+      headers: { ...headers, "idempotency-key": "stale-plan" },
+      body: JSON.stringify({
+        weekStart: "2030-01-07",
+        timezone: "UTC",
+        suggestedSessions: [
+          {
+            title: "Practice",
+            goalId: "goal",
+            learningUnitId: "unit",
+            start: "2030-01-08T20:00:00Z",
+            end: "2030-01-08T20:30:00Z",
+            timezone: "UTC",
+          },
+        ],
+      }),
+    }),
+    store,
+    ["weekly-plans", "proposals"],
+  );
+  const plan = await response.json();
+  await store.commit([
+    {
+      doc: record("unit", { ...unit, status: "partial" }, unit),
+      previous: unit,
+    },
+  ]);
+  const approval = await handle(
+    new Request(
+      "http://localhost/api/v1/weekly-plans/" + plan.id + "/approve",
+      {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": "approve-stale" },
+        body: JSON.stringify({ expectedVersion: plan.version }),
+      },
+    ),
+    store,
+    ["weekly-plans", plan.id, "approve"],
+  );
+  assert.equal(approval.status, 412);
+  assert.equal((await store.all()).filter((x) => x.type === "event").length, 0);
+});
+test("a goal-scoped planning agent cannot propose a session for another goal", async () => {
+  const { store } = await setup();
+  const token = "c".repeat(64);
+  await store.commit([
+    {
+      doc: record("agent", {
+        id: "planner",
+        goalIds: ["other"],
+        permissions: ["planning:propose"],
+        tokenHash: digest(token),
+      }),
+    },
+  ]);
+  const response = await handle(
+    new Request("http://localhost/api/v1/weekly-plans/proposals", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + token,
+        "idempotency-key": "denied-plan",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        weekStart: "2030-01-07",
+        timezone: "UTC",
+        suggestedSessions: [
+          {
+            title: "Practice",
+            goalId: "goal",
+            learningUnitId: "unit",
+            start: "2030-01-08T20:00:00Z",
+            end: "2030-01-08T20:30:00Z",
+            timezone: "UTC",
+          },
+        ],
+      }),
+    }),
+    store,
+    ["weekly-plans", "proposals"],
+  );
+  assert.equal(response.status, 403);
+});
+
+test("weekly approval detects a new calendar commitment after review", async () => {
+  const { store } = await setup();
+  process.env.OWNER_TOKEN_HASH = digest("a".repeat(64));
+  const headers = {
+    authorization: "Bearer " + "a".repeat(64),
+    "content-type": "application/json",
+  };
+  const create = await handle(
+    new Request("http://localhost/api/v1/weekly-plans/proposals", {
+      method: "POST",
+      headers: { ...headers, "idempotency-key": "calendar-plan" },
+      body: JSON.stringify({ weekStart: "2030-01-07", timezone: "UTC" }),
+    }),
+    store,
+    ["weekly-plans", "proposals"],
+  );
+  const plan = await create.json();
+  await store.commit([
+    {
+      doc: record("event", {
+        id: "new-event",
+        start: "2030-01-08T20:00:00Z",
+        end: "2030-01-08T20:30:00Z",
+        status: "scheduled",
+      }),
+    },
+  ]);
+  const approve = await handle(
+    new Request(
+      "http://localhost/api/v1/weekly-plans/" + plan.id + "/approve",
+      {
+        method: "POST",
+        headers: { ...headers, "idempotency-key": "changed-calendar-approval" },
+        body: JSON.stringify({ expectedVersion: plan.version }),
+      },
+    ),
+    store,
+    ["weekly-plans", plan.id, "approve"],
+  );
+  assert.equal(approve.status, 412);
+});

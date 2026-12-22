@@ -7275,6 +7275,13 @@
           },
           "summary": {
             "type": "string"
+          },
+          "suggestedSessions": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/event"
+            }
           }
         }
       },

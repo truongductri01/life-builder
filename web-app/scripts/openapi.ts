@@ -292,6 +292,11 @@ components.WeeklyProposal = {
     summary: { type: "string" },
   },
 };
+components.WeeklyProposal.properties.suggestedSessions = {
+  type: "array",
+  maxItems: 20,
+  items: { $ref: "#/components/schemas/event" },
+};
 components.WeeklyApproval = {
   ...components.Version,
   properties: {
