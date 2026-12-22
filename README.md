@@ -3,9 +3,10 @@ Maintain the agent skills and the web-app source that help with managing life
 
 ## Agent foundation
 
-This is a repository-ready instruction package, not an implemented or deployed application. It contains general assistant and website-builder skills, a clean knowledge template, and the learning-agent integration requirements.
+The repository contains the Next.js calendar and learning application, its authenticated API, Cosmos DB integration, parameterized Azure infrastructure, and reusable agent skills. Personal data and deployment configuration stay private.
 
-Recommended eventual layout:
+Repository layout:
+
 - web-app/: frontend and backend application source.
 - infra/: parameterized Azure infrastructure.
 - scripts/: deployment and maintenance commands.
@@ -15,7 +16,11 @@ Recommended eventual layout:
 
 Install or load the skills using your runtime's supported mechanism. Supply knowledge paths, API credentials, Azure deployment values, and notification preferences privately. An instruction file alone does not create a scheduled agent.
 
-No application source or Azure infrastructure is included in this package yet; inspect the destination repository before implementing them.
+## Run locally
+
+Use Node.js 22+ and pnpm 11.25.0. In web-app/, run pnpm install --frozen-lockfile. Copy .env.example to .env.local and supply private authentication values; explicitly enable STORE_MODE=file for local development. Run pnpm dev and open localhost:3000. Local data is written to ignored .data/. Production requires Cosmos DB and managed identity.
+
+Run pnpm typecheck, pnpm test, and pnpm build from web-app/ to validate. Read [deployment instructions](docs/deployment.md), [OpenAPI](docs/openapi.json), and [learning-agent onboarding](docs/learning-agent-onboarding.md). This development release uses private key-based sign-in; Entra browser sign-in is a planned improvement.
 
 ## Development authentication
 
