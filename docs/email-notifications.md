@@ -21,3 +21,5 @@ Issue a planning-assistant credential with learning:read, assistant:read, planni
 One persisted delivery record per recipient/date prevents duplicate daily emails even if different command keys are used. A lease coordinates simultaneous callers, and retries reuse the same Azure operation ID and saved poller state. Provider acceptance is recorded separately from actual mailbox delivery. Accepted retries return alreadySent=true. Check inbox/spam when verifying the first message; the API does not claim mailbox delivery without a delivery receipt.
 
 Daily email is triggered when the local assistant runs. An available Mac/Codex runtime is still required; this feature does not replace it with an always-on cloud assistant. Browser push is a separate optional channel requiring user opt-in and is not enabled by this email feature.
+
+Travel events may supply endTimezone for the destination. Email shows each event’s start timezone and optional end timezone explicitly, including the arrival date for overnight trips. Other events default to their existing timezone.

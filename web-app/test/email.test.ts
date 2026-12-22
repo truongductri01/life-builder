@@ -261,3 +261,26 @@ test("owner delivery status exposes no recipient or email body", async () => {
   assert.equal(data.emailConfigured, true);
   assert.equal(data.recent.length, 1);
 });
+
+test("travel email preserves airport-local departure and arrival times", () => {
+  const data = {
+    ...briefing,
+    timezone: "America/Los_Angeles",
+    today: [
+      {
+        title: "Example flight",
+        start: "2030-01-01T20:00:00-08:00",
+        end: "2030-01-01T23:00:00-07:00",
+        timezone: "America/Los_Angeles",
+        endTimezone: "America/Denver",
+        location: "Example airports",
+        status: "scheduled",
+      },
+    ],
+  };
+  const email = renderDailyEmail(data, "https://example.com");
+  assert.ok(email.html.includes("8:00 PM PST"));
+  assert.ok(email.html.includes("11:00 PM MST"));
+  assert.ok(email.html.includes("1 commitment"));
+  assert.ok(email.plainText.includes("11:00 PM MST"));
+});
