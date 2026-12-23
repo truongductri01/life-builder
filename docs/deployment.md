@@ -2,7 +2,7 @@
 
 The application uses Next.js, Cosmos DB for NoSQL, and an Azure Container App with a user-assigned managed identity. Infrastructure is scoped to an existing privately configured resource group. Cosmos local key authentication and registry admin credentials are disabled; the runtime uses identity-based Cosmos access and ACR pull permissions.
 
-The core template creates a serverless Cosmos account, database/container, Basic container registry, consumption environment, logs, and runtime identity. The application scales from zero to one replica; initial requests can have a cold start. Resources incur Azure charges. Logs have a daily ingestion cap. Do not alter unrelated resources in the target group.
+The core template creates a serverless Cosmos account, database/container, Basic container registry, consumption environment, logs, and runtime identity. The application keeps one replica running to avoid idle cold starts. This incurs idle compute charges; deployments and restarts can still briefly delay requests. Resources incur Azure charges. Logs have a daily ingestion cap. Do not alter unrelated resources in the target group.
 
 Create a private deployment JSON file outside tracked source with these fields:
 
