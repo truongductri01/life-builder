@@ -5,6 +5,8 @@ description: Build and maintain a personal goal-and-calendar website, learning-a
 
 # Life website builder
 
+For additional apps, read [app-agent onboarding](../../docs/app-agent-onboarding.md). Register cards, containers and actions through web-app/modules/catalog.json. Reuse shared Cosmos/session/API helpers; keep module data and styles isolated and preserve Life Builder API compatibility. Planned cards must not imply implemented integrations.
+
 Inspect the destination repository and its AGENTS.md before implementation. Load actual Azure target and repository/runtime configuration privately; do not embed identifying deployment values in source, skills, examples, or logs published to GitHub.
 
 Deliver week/month calendars, event times and locations, preparation tasks, goals, milestones, ordered learning units, recurring sessions, and explicit completion tracking. Persist operational data in Cosmos DB behind the application API. Preserve timezone rules, recurrence exceptions, and completion history when replanning.

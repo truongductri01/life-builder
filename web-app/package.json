@@ -10,7 +10,7 @@
     "test": "tsx --test test/*.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "openapi": "tsx scripts/openapi.ts",
-    "format:check": "prettier --check app lib scripts test next.config.ts tsconfig.json package.json"
+    "format:check": "prettier --check app components modules lib scripts test next.config.ts tsconfig.json package.json"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",

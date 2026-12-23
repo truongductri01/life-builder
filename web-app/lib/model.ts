@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { modulePermissions } from "./platform/registry";
 export type Doc = {
   id: string;
   userId: string;
@@ -168,6 +169,7 @@ export const schemas = {
             "planning:propose",
             "planning:approve",
             "notifications:send",
+            ...modulePermissions,
           ]),
         )
         .min(1),

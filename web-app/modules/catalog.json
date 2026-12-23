@@ -1,0 +1,42 @@
+[
+  {
+    "id": "life-builder",
+    "name": "Life Builder",
+    "description": "Plan your week, prepare for events, and make steady progress toward your goals.",
+    "route": "/apps/life-builder",
+    "status": "ready",
+    "icon": "\u25f7",
+    "container": "records",
+    "permissions": []
+  },
+  {
+    "id": "example-notes",
+    "name": "Notes workspace",
+    "description": "A small preview app demonstrating independent pages, APIs, and persistent notes.",
+    "route": "/apps/example-notes",
+    "status": "preview",
+    "icon": "\u270e",
+    "container": "example-notes",
+    "permissions": ["example-notes:read", "example-notes:write"]
+  },
+  {
+    "id": "trading-journal",
+    "name": "Trading Journal",
+    "description": "A future workspace for trade reviews, decisions, and lessons learned.",
+    "route": "/apps/trading-journal",
+    "status": "planned",
+    "icon": "\u2197",
+    "container": null,
+    "permissions": []
+  },
+  {
+    "id": "robinhood-tracker",
+    "name": "Robinhood Profit Tracker",
+    "description": "A future view of investment results and account history.",
+    "route": "/apps/robinhood-tracker",
+    "status": "planned",
+    "icon": "\u25a5",
+    "container": null,
+    "permissions": []
+  }
+]

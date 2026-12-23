@@ -19,7 +19,7 @@ export function escapeHtml(value: unknown) {
   );
 }
 export function renderDailyEmail(data: EmailBriefing, appUrl: string) {
-  const link = new URL(appUrl);
+  const link = new URL("/apps/life-builder", appUrl);
   if (!["https:", "http:"].includes(link.protocol))
     throw new Error("Use an HTTP application URL.");
   const esc = escapeHtml,

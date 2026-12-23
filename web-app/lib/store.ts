@@ -1,5 +1,6 @@
-import { CosmosClient, Container } from "@azure/cosmos";
-import { DefaultAzureCredential } from "@azure/identity";
+import type { Container } from "@azure/cosmos";
+import { getCosmosContainer, getModuleContainer } from "./platform/cosmos";
+import { appDefinition } from "./platform/registry";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -83,17 +84,12 @@ class FileStore extends MemoryStore {
     return op;
   }
 }
-class CosmosStore implements Store {
-  private container: Container;
-  constructor() {
-    const client = new CosmosClient({
-      endpoint: process.env.COSMOS_ENDPOINT!,
-      aadCredentials: new DefaultAzureCredential(),
-    });
-    this.container = client
-      .database(process.env.COSMOS_DATABASE || "life")
-      .container(process.env.COSMOS_CONTAINER || "records");
-  }
+export class CosmosStore implements Store {
+  constructor(
+    private container: Container = getCosmosContainer(
+      process.env.COSMOS_CONTAINER || "records",
+    ),
+  ) {}
   async all() {
     const { resources } = await this.container.items
       .query<Doc>(
@@ -168,4 +164,36 @@ export function getStore(): Store {
       );
   }
   return singleton;
+}
+
+const moduleStores = new Map<string, Store>();
+/** A fixed manifest app ID selects storage. Never accept a container name from HTTP input. */
+export function getModuleStore(appId: string): Store {
+  const app = appDefinition(appId);
+  if (
+    !app ||
+    app.status === "planned" ||
+    !app.container ||
+    appId === "life-builder"
+  )
+    throw new ApiError(404, "APP_NOT_AVAILABLE", "This app is not available.");
+  let store = moduleStores.get(appId);
+  if (!store) {
+    if (process.env.COSMOS_ENDPOINT)
+      store = new CosmosStore(getModuleContainer(appId));
+    else if (
+      process.env.NODE_ENV !== "production" &&
+      process.env.STORE_MODE === "file"
+    ) {
+      const base = process.env.DATA_FILE || ".data/state.json";
+      store = new FileStore(base + "." + app.id + ".json");
+    } else
+      throw new ApiError(
+        503,
+        "STORAGE_NOT_CONFIGURED",
+        "Configure persistent module storage.",
+      );
+    moduleStores.set(appId, store);
+  }
+  return store;
 }
