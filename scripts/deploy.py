@@ -37,6 +37,16 @@ def deploy(config_path, tag, stage):
         else:
             deployment=run(['deployment','group','show',*common,'--name','life-core','--output','json'],logdir,'core-read',True)
             metadata={key:value['value'] for key,value in deployment['properties']['outputs'].items()}
+    # The checked-in manifest is the single source for app storage. Incremental deployment retains retired data.
+    catalog=json.loads((ROOT/'web-app/modules/catalog.json').read_text())
+    containers=[app['container'] for app in catalog if app['id'] != 'life-builder' and app['status'] in ['ready','preview'] and app.get('container')]
+    if len(containers) != len(set(containers)) or any(not re.fullmatch(r'[a-z][a-z0-9-]{2,62}', name) or name == 'records' for name in containers):
+        raise ValueError('Modules require unique lowercase container names separate from Life Builder records.')
+    if containers:
+        print('Provisioning registered module containers…',flush=True)
+        module_parameters={'cosmosName':{'value':metadata['cosmosName']},'containerNames':{'value':containers}}
+        module_path=private/'module.parameters.json'; module_path.write_text(json.dumps({'parameters':module_parameters}))
+        run(['deployment','group','create',*common,'--name','life-modules','--template-file',str(ROOT/'infra/modules.bicep'),'--parameters','@'+str(module_path),'--output','json'],logdir,'modules',True)
     print('Building the release image in Azure…',flush=True)
     run(['acr','build','--subscription',config['subscriptionId'],'--registry',metadata['registryName'],'--image','life-builder:'+tag,'--file',str(ROOT/'web-app/Dockerfile'),str(ROOT/'web-app'),'--output','json'],logdir,'image')
     print('Deploying the application…',flush=True)

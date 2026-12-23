@@ -1,0 +1,984 @@
+:where(.life-app) * {
+  box-sizing: border-box;
+}
+.life-app {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px "DM Sans",
+    system-ui,
+    sans-serif;
+}
+:where(.life-app) h1,
+:where(.life-app) h2,
+:where(.life-app) h3,
+:where(.life-app) .brand {
+  font-family: Manrope, system-ui, sans-serif;
+}
+:where(.life-app) h1 {
+  font-size: 32px;
+  letter-spacing: -1.3px;
+  line-height: 1.25;
+  margin: 4px 0 10px;
+}
+:where(.life-app) h2 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  margin: 0 0 12px;
+}
+:where(.life-app) h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+:where(.life-app) p {
+  line-height: 1.6;
+  margin: 8px 0;
+}
+:where(.life-app) button,
+:where(.life-app) input,
+:where(.life-app) select,
+:where(.life-app) textarea {
+  font: inherit;
+}
+:where(.life-app) button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+:where(.life-app) button:hover {
+  background: #f0f4ec;
+}
+:where(.life-app) button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+:where(.life-app) button:focus-visible,
+:where(.life-app) a:focus-visible,
+:where(.life-app) input:focus-visible,
+:where(.life-app) select:focus-visible,
+:where(.life-app) textarea:focus-visible {
+  outline: 3px solid #90c4a8;
+  outline-offset: 3px;
+}
+:where(.life-app) a {
+  color: var(--green);
+}
+:where(.life-app) input,
+:where(.life-app) select,
+:where(.life-app) textarea {
+  border: 1px solid #dbe1d7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #fff;
+  min-width: 0;
+}
+:where(.life-app) textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+:where(.life-app) small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:where(.life-app) code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+:where(.life-app) .shell {
+  display: flex;
+  min-height: 100vh;
+}
+:where(.life-app) .sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: #fcfcf8;
+  border-right: 1px solid var(--border);
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+:where(.life-app) .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--ink);
+}
+:where(.life-app) .brand-mark {
+  display: inline-grid;
+  place-items: center;
+  background: var(--green);
+  color: #fff;
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  font:
+    800 23px Manrope,
+    system-ui;
+}
+:where(.life-app) .sidebar-caption {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin: 25px 0 14px;
+  color: #8e998f;
+}
+:where(.life-app) .sidebar nav {
+  display: grid;
+  gap: 7px;
+}
+:where(.life-app) .sidebar nav button {
+  border: 0;
+  text-align: left;
+  background: transparent;
+  padding: 13px 12px;
+  color: #758379;
+}
+:where(.life-app) .sidebar nav button span {
+  display: inline-block;
+  width: 27px;
+  font-size: 20px;
+  vertical-align: middle;
+}
+:where(.life-app) .sidebar nav .active {
+  background: #e7efe5;
+  color: var(--green);
+  font-weight: 700;
+}
+:where(.life-app) .sidebar-bottom {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 20px 8px;
+}
+:where(.life-app) .connection-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #81ac71;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+:where(.life-app) .sidebar-bottom p {
+  font-size: 12px;
+}
+:where(.life-app) .workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 0 36px 40px;
+  max-width: 1800px;
+}
+:where(.life-app) .topbar {
+  height: 72px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(.life-app) .topbar select {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  max-width: 230px;
+}
+:where(.life-app) .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 34px 0 25px;
+}
+:where(.life-app) .heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+:where(.life-app) .eyebrow {
+  font-size: 10px !important;
+  letter-spacing: 1.7px;
+  color: var(--green) !important;
+  font-weight: 700;
+  margin: 0 0 9px !important;
+}
+:where(.life-app) .primary {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+  padding: 12px 17px;
+  white-space: nowrap;
+}
+:where(.life-app) .primary:hover {
+  background: #1b5c49;
+}
+:where(.life-app) .secondary {
+  background: #f2f5ed;
+  width: 100%;
+  padding: 11px;
+  border-color: #dce6d6;
+  color: var(--green);
+}
+:where(.life-app) .text-button {
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  color: var(--green);
+  text-align: left;
+}
+:where(.life-app) .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
+}
+:where(.life-app) .stats > div {
+  padding: 18px 21px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+:where(.life-app) .stats span {
+  font-size: 11px;
+  color: var(--muted);
+}
+:where(.life-app) .stats strong {
+  display: block;
+  font: 700 27px Manrope;
+  margin-top: 7px;
+}
+:where(.life-app) .stats small {
+  font: 400 12px "DM Sans";
+}
+:where(.life-app) .card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 23px;
+  box-shadow: var(--shadow);
+}
+:where(.life-app) .calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 22px;
+}
+:where(.life-app) .calendar-card {
+  padding: 0;
+  overflow: hidden;
+}
+:where(.life-app) .calendar-toolbar {
+  padding: 23px 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+:where(.life-app) .calendar-toolbar h2 {
+  font-size: 16px;
+  margin: 0;
+}
+:where(.life-app) .muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(.life-app) .calendar-toolbar p {
+  margin: 3px 0 0;
+  font-size: 10px;
+}
+:where(.life-app) .calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:where(.life-app) .calendar-controls > button {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+:where(.life-app) .segmented {
+  display: flex;
+  background: #f2f3ee;
+  border-radius: 8px;
+  padding: 3px;
+  margin-left: 8px;
+}
+:where(.life-app) .segmented button {
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  padding: 6px 9px;
+}
+:where(.life-app) .segmented .selected {
+  background: #fff;
+  box-shadow: 0 1px 5px #26382912;
+  color: var(--green);
+}
+:where(.life-app) .calendar-scroll {
+  overflow: auto;
+}
+:where(.life-app) .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+  min-width: 770px;
+  border-top: 1px solid var(--border);
+}
+:where(.life-app) .day {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+:where(.life-app) .day:nth-child(7n) {
+  border-right: 0;
+}
+:where(.life-app) .week .day {
+  min-height: 390px;
+}
+:where(.life-app) .day-label {
+  padding: 18px 10px;
+  text-align: center;
+  border-bottom: 1px solid #eff1eb;
+}
+:where(.life-app) .day-label span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+:where(.life-app) .day-label strong {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 5px;
+  font-size: 15px;
+}
+:where(.life-app) .today {
+  background: #f8faf4;
+}
+:where(.life-app) .today .day-label strong {
+  background: var(--green);
+  color: #fff;
+  border-radius: 50%;
+}
+:where(.life-app) .day-events {
+  padding: 8px;
+}
+:where(.life-app) .event {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  padding: 10px 9px;
+  border: 0;
+  border-left: 3px solid;
+  border-radius: 7px;
+  gap: 6px;
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+:where(.life-app) .event-time {
+  font-size: 10px;
+  white-space: nowrap;
+}
+:where(.life-app) .event strong {
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:where(.life-app) .event > span:last-child {
+  font-size: 10px;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+:where(.life-app) .learning {
+  background: #e6f0e2;
+  border-color: #85a577;
+  color: #385e32;
+}
+:where(.life-app) .appointment {
+  background: #f7ebdc;
+  border-color: #cba877;
+  color: #86622f;
+}
+:where(.life-app) .done {
+  background: #e4eeed;
+  border-color: #74aaa2;
+  color: #39776d;
+}
+:where(.life-app) .month .day {
+  min-height: 118px;
+}
+:where(.life-app) .month .day-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border: 0;
+}
+:where(.life-app) .month .day-label strong {
+  margin: 0;
+  font-size: 12px;
+  height: 24px;
+  width: 24px;
+}
+:where(.life-app) .month .day-events {
+  padding: 3px 6px;
+}
+:where(.life-app) .compact {
+  padding: 5px;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+:where(.life-app) .compact strong {
+  font-size: 10px;
+}
+:where(.life-app) .compact .event-time {
+  font-size: 9px;
+}
+:where(.life-app) .other-month {
+  background: #fcfcfa;
+  opacity: 0.6;
+}
+:where(.life-app) .legend {
+  display: flex;
+  gap: 20px;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 16px 20px;
+}
+:where(.life-app) .legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+:where(.life-app) .learning-dot {
+  background: #85a577;
+}
+:where(.life-app) .appointment-dot {
+  background: #cba877;
+}
+:where(.life-app) .done-dot {
+  background: #74aaa2;
+}
+:where(.life-app) .right-rail {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+:where(.life-app) .right-rail .card {
+  padding: 21px;
+}
+:where(.life-app) .right-rail h2 {
+  font-size: 15px;
+}
+:where(.life-app) .up-next {
+  border-top: 1px solid var(--border);
+  padding: 13px 0;
+}
+:where(.life-app) .up-next small,
+:where(.life-app) .up-next span {
+  display: block;
+  font-size: 10px;
+}
+:where(.life-app) .up-next button {
+  display: block;
+  font-size: 12px;
+  margin: 4px 0;
+}
+:where(.life-app) .plan {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+:where(.life-app) .plan button {
+  justify-self: start;
+}
+:where(.life-app) .two-column {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+}
+:where(.life-app) .two-column .event {
+  padding: 15px;
+  margin: 12px 0;
+}
+:where(.life-app) .two-column .event strong {
+  font-size: 14px;
+}
+:where(.life-app) .next-step {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+:where(.life-app) .empty {
+  color: var(--muted);
+  padding: 25px 0;
+  font-size: 13px;
+}
+:where(.life-app) .goal-list {
+  display: grid;
+  gap: 22px;
+}
+:where(.life-app) .goal-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+:where(.life-app) .goal-heading h2 {
+  font-size: 23px;
+}
+:where(.life-app) .goal-heading p {
+  color: var(--muted);
+  max-width: 700px;
+}
+:where(.life-app) .progress-number {
+  font: 700 30px Manrope;
+  text-align: right;
+  white-space: nowrap;
+}
+:where(.life-app) .progress-number small {
+  display: block;
+  font: 400 11px "DM Sans";
+}
+:where(.life-app) .progress-bar {
+  height: 6px;
+  background: #eef2e9;
+  border-radius: 9px;
+  margin: 20px 0 8px;
+  overflow: hidden;
+}
+:where(.life-app) .progress-bar span {
+  display: block;
+  height: 100%;
+  background: #76a981;
+  border-radius: 9px;
+}
+:where(.life-app) .milestone {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+:where(.life-app) .milestone-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+:where(.life-app) .milestone-heading > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+:where(.life-app) .unit {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 12px 0;
+}
+:where(.life-app) .unit-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #bbc7b6;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+:where(.life-app) .unit-dot.complete {
+  background: var(--green);
+  border-color: var(--green);
+}
+:where(.life-app) .unit > div {
+  flex: 1;
+}
+:where(.life-app) .unit strong {
+  font-size: 13px;
+}
+:where(.life-app) .unit small {
+  display: block;
+  margin-top: 4px;
+}
+:where(.life-app) .unit button {
+  font-size: 11px;
+}
+:where(.life-app) .criterion {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  margin: 7px 0;
+}
+:where(.life-app) .task {
+  display: flex;
+  gap: 10px;
+  padding: 13px 0;
+}
+:where(.life-app) .task small {
+  display: block;
+}
+:where(.life-app) .agent-row {
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+:where(.life-app) .agent-row p,
+:where(.life-app) .agent-row small {
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+:where(.life-app) .agent-row > span {
+  font-size: 10px;
+  color: var(--green);
+}
+:where(.life-app) .agent-row button {
+  margin-top: 10px;
+  font-size: 11px;
+  display: block;
+}
+:where(.life-app) .section-space {
+  margin-top: 24px;
+}
+:where(.life-app) .banner {
+  padding: 12px 16px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+:where(.life-app) .banner button {
+  background: transparent;
+  border: 0;
+  padding: 0 5px;
+}
+:where(.life-app) .error {
+  color: #9c443a;
+  background: #fff0ec;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+:where(.life-app) .notice {
+  background: #e7f2df;
+  color: #436a33;
+  font-size: 12px;
+}
+:where(.life-app) .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #1c312755;
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+:where(.life-app) .modal {
+  width: 520px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+  padding: 30px;
+}
+:where(.life-app) .close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+}
+:where(.life-app) .modal h2 {
+  font-size: 23px;
+  margin-right: 20px;
+}
+:where(.life-app) .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+}
+:where(.life-app) .field > span {
+  font-size: 11px;
+  color: #617366;
+}
+:where(.life-app) .field input,
+:where(.life-app) .field select,
+:where(.life-app) .field textarea {
+  width: 100%;
+}
+:where(.life-app) .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+:where(.life-app) .weekday-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+  font-size: 11px;
+}
+:where(.life-app) .weekday-picker label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+:where(.life-app) .modal form > .primary {
+  margin-top: 9px;
+  width: 100%;
+}
+:where(.life-app) .modal details {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+:where(.life-app) .modal summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+:where(.life-app) .criteria-box {
+  background: #f4f6ef;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+:where(.life-app) .login {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background:
+    radial-gradient(ellipse at top, #e5eddf 0, transparent 60%), var(--bg);
+  padding: 25px;
+}
+:where(.life-app) .login-card {
+  width: min(420px, 100%);
+  min-width: 0;
+  padding: 35px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 15px 60px #2841290a;
+}
+:where(.life-app) .login-card .brand-mark {
+  margin-bottom: 25px;
+}
+:where(.life-app) .login-card h1 {
+  font-size: 36px;
+}
+:where(.life-app) .login-card > p {
+  color: var(--muted);
+}
+:where(.life-app) .login-card .primary {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  font-size: 16px;
+  white-space: normal;
+}
+:where(.life-app) .login-card input {
+  min-height: 48px;
+  font-size: 16px;
+}
+:where(.life-app) .login-card .field > span {
+  font-size: 14px;
+}
+:where(.life-app) .login-card .error {
+  overflow-wrap: anywhere;
+}
+:where(.life-app) .login-card > small {
+  display: block;
+  margin-top: 20px;
+  font-size: 11px;
+}
+:where(.life-app) .login-card form {
+  margin-top: 22px;
+}
+@media (min-width: 1500px) {
+  :where(.life-app) .calendar-grid {
+    grid-template-columns: repeat(7, minmax(135px, 1fr));
+  }
+  :where(.life-app) .workspace {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+  :where(.life-app) .week .day {
+    min-height: 460px;
+  }
+}
+@media (max-width: 1200px) {
+  :where(.life-app) .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+  :where(.life-app) .right-rail {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  :where(.life-app) .sidebar {
+    width: 205px;
+  }
+  :where(.life-app) .workspace {
+    padding: 0 24px 30px;
+  }
+  :where(.life-app) h1 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 800px) {
+  :where(.life-app) .shell {
+    display: block;
+  }
+  :where(.life-app) .sidebar {
+    height: auto;
+    width: 100%;
+    position: static;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  :where(.life-app) .sidebar-caption,
+  :where(.life-app) .sidebar-bottom {
+    display: none;
+  }
+  :where(.life-app) .sidebar nav {
+    display: flex;
+    overflow: auto;
+    margin-top: 15px;
+    gap: 2px;
+  }
+  :where(.life-app) .sidebar nav button {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 8px;
+  }
+  :where(.life-app) .sidebar nav button span {
+    width: 18px;
+    font-size: 16px;
+  }
+  :where(.life-app) .workspace {
+    padding: 0 16px 30px;
+  }
+  :where(.life-app) .topbar {
+    height: 54px;
+  }
+  :where(.life-app) .heading {
+    padding: 23px 0;
+    align-items: flex-start;
+  }
+  :where(.life-app) h1 {
+    font-size: 23px;
+  }
+  :where(.life-app) .heading .primary {
+    padding: 10px;
+    font-size: 11px;
+  }
+  :where(.life-app) .heading > div > p:last-child {
+    font-size: 12px;
+  }
+  :where(.life-app) .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  :where(.life-app) .stats > div {
+    padding: 14px;
+  }
+  :where(.life-app) .stats strong {
+    font-size: 23px;
+  }
+  :where(.life-app) .right-rail,
+  :where(.life-app) .two-column {
+    grid-template-columns: 1fr;
+  }
+  :where(.life-app) .calendar-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 17px;
+  }
+  :where(.life-app) .calendar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  :where(.life-app) .modal-backdrop {
+    padding: 12px;
+  }
+  :where(.life-app) .modal {
+    padding: 24px;
+  }
+  :where(.life-app) .goal-heading {
+    display: block;
+  }
+  :where(.life-app) .progress-number {
+    text-align: left;
+    font-size: 23px;
+    margin-top: 12px;
+  }
+  :where(.life-app) .goal-heading h2 {
+    font-size: 20px;
+  }
+  :where(.life-app) .unit button {
+    font-size: 10px;
+    padding: 7px;
+  }
+  :where(.life-app) .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  :where(.life-app) .legend {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(.life-app) .login {
+    align-content: start;
+    padding: max(20px, env(safe-area-inset-top, 0px))
+      max(16px, env(safe-area-inset-right, 0px))
+      max(24px, env(safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px));
+  }
+  :where(.life-app) .login-card {
+    margin-block: clamp(12px, 6svh, 48px);
+    padding: clamp(20px, 6vw, 28px);
+    border-radius: 16px;
+  }
+  :where(.life-app) .login-card .brand-mark {
+    margin-bottom: 20px;
+  }
+  :where(.life-app) .login-card h1 {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+  :where(.life-app) .login-card > p {
+    font-size: 15px;
+  }
+  :where(.life-app) .login-card > small {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  :where(.life-app) .login-card form {
+    margin-top: 20px;
+  }
+  :where(.life-app) .login:focus-within .login-card {
+    margin-block-start: 0;
+  }
+}
+@media (max-height: 600px) {
+  :where(.life-app) .login {
+    align-content: start;
+  }
+  :where(.life-app) .login-card {
+    margin-block: 0;
+  }
+}

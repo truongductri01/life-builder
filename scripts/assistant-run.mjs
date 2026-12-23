@@ -147,7 +147,7 @@ if (mode === "weekly") {
     "Review the proposal in the website before approving. Add or adjust learning rhythms to fit availability; this run does not approve a plan automatically.",
   );
 }
-lines.push("", `[Open Life Builder](${config.url})`);
+lines.push("", `[Open Life Builder](${new URL("/apps/life-builder", config.url).href})`);
 const directory = join(
   config.knowledgeDir,
   mode === "weekly" ? "plans" : "briefings",

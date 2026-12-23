@@ -7284,7 +7284,9 @@
                 "assistant:read",
                 "planning:propose",
                 "planning:approve",
-                "notifications:send"
+                "notifications:send",
+                "example-notes:read",
+                "example-notes:write"
               ]
             }
           }

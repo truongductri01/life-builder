@@ -68,9 +68,13 @@ async function queue(store: MemoryStore, extra: any = {}) {
 test("HTML and text email include app links, preparation, time, and progress", () => {
   const email = renderDailyEmail(briefing, "https://example.com");
   assert.ok(email.html.includes("Open Life Builder"));
-  assert.ok(email.html.includes('href="https://example.com/"'));
   assert.ok(
-    email.plainText.includes("Open Life Builder: https://example.com/"),
+    email.html.includes('href="https://example.com/apps/life-builder"'),
+  );
+  assert.ok(
+    email.plainText.includes(
+      "Open Life Builder: https://example.com/apps/life-builder",
+    ),
   );
   assert.ok(email.html.includes("Pack luggage"));
   assert.ok(email.html.includes("DUE TODAY"));
