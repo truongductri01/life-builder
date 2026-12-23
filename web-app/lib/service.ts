@@ -399,6 +399,18 @@ export async function handle(
           "life_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" +
           (process.env.NODE_ENV === "production" ? "; Secure" : ""),
       });
+    if (
+      path === "auth/session" &&
+      method === "GET" &&
+      !request.headers.get("authorization")?.startsWith("Bearer ")
+    ) {
+      const actor = authenticate(request, []);
+      return reply({
+        authenticated: true,
+        actorId: actor.id,
+        owner: actor.owner,
+      });
+    }
     const docs = await store.all();
     const actor = authenticate(request, docs);
     if (path === "auth/session" && method === "GET")

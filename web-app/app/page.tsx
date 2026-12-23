@@ -12,9 +12,13 @@ async function api(path: string, method = "GET", body?: unknown) {
         }
       : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20000),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error?.message || "Request failed");
+  if (!response.ok)
+    throw Object.assign(new Error(data.error?.message || "Request failed"), {
+      status: response.status,
+    });
   return data;
 }
 const pretty = (value: string, zone: string) =>
@@ -118,7 +122,11 @@ export default function Home() {
     setZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
     api("auth/session")
       .then(() => setAuth(true))
-      .catch(() => setAuth(false));
+      .catch((e) => {
+        setAuth(false);
+        if (e.status !== 401)
+          setError("The app is taking too long to connect. Please try again.");
+      });
   }, []);
   useEffect(() => {
     if (auth) refresh().catch((e) => setError(e.message));

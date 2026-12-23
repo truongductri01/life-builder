@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { digest, authenticate, loginPassword } from "../lib/auth";
+import { digest, authenticate, loginPassword, session } from "../lib/auth";
 import { attemptLogin } from "../lib/login-guard";
 import { MemoryStore, record } from "../lib/store";
 import { handle } from "../lib/service";
@@ -11,6 +11,43 @@ function configure() {
   process.env.OWNER_TOKEN_HASH = digest(apiKey);
   process.env.SESSION_SECRET = "s".repeat(64);
 }
+test("a fresh browser receives sign-in status without accessing storage", async () => {
+  configure();
+  const unavailable = {
+    all: async () => {
+      throw new Error("Storage unavailable");
+    },
+    commit: async () => {
+      throw new Error("Storage unavailable");
+    },
+  };
+  const response = await handle(
+    new Request("http://localhost/api/v1/auth/session"),
+    unavailable,
+    ["auth", "session"],
+  );
+  assert.equal(response.status, 401);
+});
+test("an existing browser session is verified without accessing storage", async () => {
+  configure();
+  const unavailable = {
+    all: async () => {
+      throw new Error("Storage unavailable");
+    },
+    commit: async () => {
+      throw new Error("Storage unavailable");
+    },
+  };
+  const response = await handle(
+    new Request("http://localhost/api/v1/auth/session", {
+      headers: { cookie: "life_session=" + session() },
+    }),
+    unavailable,
+    ["auth", "session"],
+  );
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).owner, true);
+});
 test("four-character password preserves a leading zero and remains separate from API credentials", () => {
   configure();
   assert.equal(loginPassword(password), true);
