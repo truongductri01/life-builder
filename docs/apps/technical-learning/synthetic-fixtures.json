@@ -1,0 +1,86 @@
+{
+  "course": {
+    "id": "course-synthetic-go",
+    "goalId": "goal-synthetic-go",
+    "title": "Go Service Practice",
+    "description": "Synthetic course for interface and contract tests.",
+    "status": "active",
+    "type": "course",
+    "version": "version-course-1",
+    "actorId": "actor-synthetic-tutor",
+    "createdAt": "2030-01-08T04:00:00Z",
+    "updatedAt": "2030-01-08T04:00:00Z"
+  },
+  "source": {
+    "id": "source-synthetic-guide",
+    "title": "Synthetic Go Guide",
+    "kind": "document",
+    "edition": "Example edition",
+    "url": null,
+    "localFileHint": "synthetic-guide.pdf",
+    "sha256": null,
+    "courseId": "course-synthetic-go",
+    "type": "source",
+    "version": "version-source-1",
+    "actorId": "actor-synthetic-tutor",
+    "createdAt": "2030-01-08T04:00:00Z",
+    "updatedAt": "2030-01-08T04:00:00Z"
+  },
+  "lesson": {
+    "id": "lesson-synthetic-append",
+    "learningUnitId": "unit-synthetic-append",
+    "title": "Append and Read",
+    "learningGoal": "Trace two inserts and an invalid read.",
+    "durationMinutes": 30,
+    "status": "prepared",
+    "sections": [
+      {
+        "id": "goal",
+        "label": "Learning goal",
+        "kind": "goal",
+        "origin": "supplement",
+        "markdown": "Trace records by position."
+      },
+      {
+        "id": "exercise",
+        "label": "Try it",
+        "kind": "exercise",
+        "origin": "supplement",
+        "markdown": "Append two sample records, then predict an invalid read."
+      },
+      {
+        "id": "checkpoint",
+        "label": "Explain your result",
+        "kind": "checkpoint",
+        "origin": "supplement",
+        "markdown": "Explain the valid offsets and one storage limitation."
+      }
+    ],
+    "citations": [
+      {
+        "sourceId": "source-synthetic-guide",
+        "chapter": "Example 1",
+        "printedPages": "1\u20132",
+        "pdfStart": 3,
+        "pdfEnd": 4,
+        "sourceSha256": null,
+        "checkedAt": null
+      }
+    ],
+    "courseId": "course-synthetic-go",
+    "type": "lesson",
+    "version": "version-lesson-1",
+    "actorId": "actor-synthetic-tutor",
+    "createdAt": "2030-01-08T04:00:00Z",
+    "updatedAt": "2030-01-08T04:00:00Z"
+  },
+  "sharedContext": {
+    "goalId": "goal-synthetic-go",
+    "nextUnitId": "unit-synthetic-append",
+    "completedRequiredUnits": 1,
+    "totalDefinedRequiredUnits": 3,
+    "unexpandedMilestones": 2,
+    "retrievedAt": "2030-01-08T04:00:00Z",
+    "description": "Synthetic illustrative read-only projection; no real learner history."
+  }
+}

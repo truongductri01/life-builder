@@ -1,0 +1,3786 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Trading Journal proposed API",
+    "version": "1.0.0-proposal",
+    "description": "Requirements only. USD closed long stock/standard options; no live source or learning completion endpoints. Semantic constraints and module auth/error rules in companion contracts."
+  },
+  "servers": [
+    {
+      "url": "/api/apps/trading-journal/v1"
+    }
+  ],
+  "paths": {
+    "/trades": {
+      "get": {
+        "operationId": "get_trades",
+        "summary": "trading-journal:read \u2014 /trades",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "paper",
+                "real"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9.-]{0,19}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_trades",
+        "summary": "trading-journal:report \u2014 /trades",
+        "x-required-action": "trading-journal:report",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Persisted result after commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeDetail"
+                },
+                "examples": {
+                  "create": {
+                    "value": {
+                      "trade": {
+                        "id": "synthetic-stock-001",
+                        "instrument": {
+                          "symbol": "SYNTH",
+                          "kind": "stock",
+                          "strike": null,
+                          "expiration": null,
+                          "multiplier": 1,
+                          "contractLabel": "",
+                          "strategyTag": ""
+                        },
+                        "tradingDate": "2025-02-10",
+                        "enteredAt": null,
+                        "exitedAt": null,
+                        "timezone": "America/Los_Angeles",
+                        "mode": "paper",
+                        "entryPrice": "100.00",
+                        "exitPrice": "104.00",
+                        "quantity": 10,
+                        "fees": "1.00",
+                        "currency": "USD",
+                        "fullyClosed": true,
+                        "review": {
+                          "course": "Synthetic foundations",
+                          "processQuality": "followed",
+                          "errorCategory": "none",
+                          "disciplineScore": 9,
+                          "note": "Synthetic example: followed the planned exit.",
+                          "nextAction": "Review entry confirmation."
+                        },
+                        "learningLink": null,
+                        "source": {
+                          "kind": "manual",
+                          "namespace": null,
+                          "key": null,
+                          "importedAt": null
+                        },
+                        "state": "active",
+                        "archiveReason": null,
+                        "createdAt": "2025-02-11T18:00:00Z",
+                        "updatedAt": "2025-02-11T18:00:00Z",
+                        "createdBy": "synthetic-agent",
+                        "updatedBy": "synthetic-agent",
+                        "version": "opaque-v1"
+                      },
+                      "calculated": {
+                        "grossPnl": "40.00",
+                        "netPnl": "39.00",
+                        "entryCost": "1000.00",
+                        "priceRoi": "0.040000",
+                        "netRoi": "0.039000",
+                        "outcome": "win",
+                        "decisionLabel": "Good Win",
+                        "calculationVersion": "journal-v1"
+                      },
+                      "retrievedAt": "2025-02-11T18:00:01Z"
+                    }
+                  },
+                  "create-option": {
+                    "value": {
+                      "trade": {
+                        "id": "synthetic-call-001",
+                        "instrument": {
+                          "symbol": "TEST",
+                          "kind": "call",
+                          "strike": "100.00",
+                          "expiration": "2025-03-21",
+                          "multiplier": 100,
+                          "contractLabel": "TEST 100 Call",
+                          "strategyTag": ""
+                        },
+                        "tradingDate": "2025-02-11",
+                        "enteredAt": null,
+                        "exitedAt": null,
+                        "timezone": "America/Los_Angeles",
+                        "mode": "paper",
+                        "entryPrice": "2.00",
+                        "exitPrice": "1.50",
+                        "quantity": 1,
+                        "fees": "1.00",
+                        "currency": "USD",
+                        "fullyClosed": true,
+                        "review": {
+                          "course": "Synthetic foundations",
+                          "processQuality": "followed",
+                          "errorCategory": "none",
+                          "disciplineScore": 10,
+                          "note": "Synthetic example: a rule-following loss.",
+                          "nextAction": "Review entry confirmation."
+                        },
+                        "learningLink": null,
+                        "source": {
+                          "kind": "manual",
+                          "namespace": null,
+                          "key": null,
+                          "importedAt": null
+                        },
+                        "state": "active",
+                        "archiveReason": null,
+                        "createdAt": "2025-02-11T18:00:00Z",
+                        "updatedAt": "2025-02-11T18:00:00Z",
+                        "createdBy": "synthetic-agent",
+                        "updatedBy": "synthetic-agent",
+                        "version": "opaque-option-v1"
+                      },
+                      "calculated": {
+                        "grossPnl": "-50.00",
+                        "netPnl": "-51.00",
+                        "entryCost": "200.00",
+                        "priceRoi": "-0.250000",
+                        "netRoi": "-0.255000",
+                        "outcome": "loss",
+                        "decisionLabel": "Good Loss",
+                        "calculationVersion": "journal-v1"
+                      },
+                      "retrievedAt": "2025-02-11T18:00:01Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TradeCreate"
+              },
+              "examples": {
+                "create": {
+                  "value": {
+                    "id": "synthetic-stock-001",
+                    "instrument": {
+                      "symbol": "SYNTH",
+                      "kind": "stock",
+                      "strike": null,
+                      "expiration": null,
+                      "multiplier": 1,
+                      "contractLabel": "",
+                      "strategyTag": ""
+                    },
+                    "tradingDate": "2025-02-10",
+                    "enteredAt": null,
+                    "exitedAt": null,
+                    "timezone": "America/Los_Angeles",
+                    "mode": "paper",
+                    "entryPrice": "100.00",
+                    "exitPrice": "104.00",
+                    "quantity": 10,
+                    "fees": "1.00",
+                    "currency": "USD",
+                    "fullyClosed": true,
+                    "review": {
+                      "course": "Synthetic foundations",
+                      "processQuality": "followed",
+                      "errorCategory": "none",
+                      "disciplineScore": 9,
+                      "note": "Synthetic example: followed the planned exit.",
+                      "nextAction": "Review entry confirmation."
+                    },
+                    "learningLink": null,
+                    "source": {
+                      "kind": "manual",
+                      "namespace": null,
+                      "key": null
+                    }
+                  }
+                },
+                "create-option": {
+                  "value": {
+                    "id": "synthetic-call-001",
+                    "instrument": {
+                      "symbol": "TEST",
+                      "kind": "call",
+                      "strike": "100.00",
+                      "expiration": "2025-03-21",
+                      "multiplier": 100,
+                      "contractLabel": "TEST 100 Call",
+                      "strategyTag": ""
+                    },
+                    "tradingDate": "2025-02-11",
+                    "enteredAt": null,
+                    "exitedAt": null,
+                    "timezone": "America/Los_Angeles",
+                    "mode": "paper",
+                    "entryPrice": "2.00",
+                    "exitPrice": "1.50",
+                    "quantity": 1,
+                    "fees": "1.00",
+                    "currency": "USD",
+                    "fullyClosed": true,
+                    "review": {
+                      "course": "Synthetic foundations",
+                      "processQuality": "followed",
+                      "errorCategory": "none",
+                      "disciplineScore": 10,
+                      "note": "Synthetic example: a rule-following loss.",
+                      "nextAction": "Review entry confirmation."
+                    },
+                    "learningLink": null,
+                    "source": {
+                      "kind": "manual",
+                      "namespace": null,
+                      "key": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ]
+      }
+    },
+    "/trades/{id}": {
+      "get": {
+        "operationId": "get_trades_id",
+        "summary": "trading-journal:read \u2014 /trades/{id}",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_trades_id",
+        "summary": "trading-journal:report \u2014 /trades/{id}",
+        "x-required-action": "trading-journal:report",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted result after commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeDetail"
+                },
+                "examples": {
+                  "correction": {
+                    "value": {
+                      "trade": {
+                        "id": "synthetic-stock-001",
+                        "instrument": {
+                          "symbol": "SYNTH",
+                          "kind": "stock",
+                          "strike": null,
+                          "expiration": null,
+                          "multiplier": 1,
+                          "contractLabel": "",
+                          "strategyTag": ""
+                        },
+                        "tradingDate": "2025-02-10",
+                        "enteredAt": null,
+                        "exitedAt": null,
+                        "timezone": "America/Los_Angeles",
+                        "mode": "paper",
+                        "entryPrice": "100.00",
+                        "exitPrice": "104.00",
+                        "quantity": 10,
+                        "fees": "1.00",
+                        "currency": "USD",
+                        "fullyClosed": true,
+                        "review": {
+                          "course": "Synthetic foundations",
+                          "processQuality": "followed",
+                          "errorCategory": "none",
+                          "disciplineScore": 9,
+                          "note": "Synthetic example: followed the planned exit.",
+                          "nextAction": "Review one additional replay example."
+                        },
+                        "learningLink": null,
+                        "source": {
+                          "kind": "manual",
+                          "namespace": null,
+                          "key": null,
+                          "importedAt": null
+                        },
+                        "state": "active",
+                        "archiveReason": null,
+                        "createdAt": "2025-02-11T18:00:00Z",
+                        "updatedAt": "2025-02-11T18:00:00Z",
+                        "createdBy": "synthetic-agent",
+                        "updatedBy": "synthetic-agent",
+                        "version": "opaque-v2"
+                      },
+                      "calculated": {
+                        "grossPnl": "40.00",
+                        "netPnl": "39.00",
+                        "entryCost": "1000.00",
+                        "priceRoi": "0.040000",
+                        "netRoi": "0.039000",
+                        "outcome": "win",
+                        "decisionLabel": "Good Win",
+                        "calculationVersion": "journal-v1"
+                      },
+                      "retrievedAt": "2025-02-11T18:00:01Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Correction"
+              },
+              "examples": {
+                "correction": {
+                  "value": {
+                    "expectedVersion": "opaque-v1",
+                    "reason": "Clarify synthetic review action.",
+                    "data": {
+                      "instrument": {
+                        "symbol": "SYNTH",
+                        "kind": "stock",
+                        "strike": null,
+                        "expiration": null,
+                        "multiplier": 1,
+                        "contractLabel": "",
+                        "strategyTag": ""
+                      },
+                      "tradingDate": "2025-02-10",
+                      "enteredAt": null,
+                      "exitedAt": null,
+                      "timezone": "America/Los_Angeles",
+                      "mode": "paper",
+                      "entryPrice": "100.00",
+                      "exitPrice": "104.00",
+                      "quantity": 10,
+                      "fees": "1.00",
+                      "currency": "USD",
+                      "fullyClosed": true,
+                      "review": {
+                        "course": "Synthetic foundations",
+                        "processQuality": "followed",
+                        "errorCategory": "none",
+                        "disciplineScore": 9,
+                        "note": "Synthetic example: followed the planned exit.",
+                        "nextAction": "Review one additional replay example."
+                      },
+                      "learningLink": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ]
+      }
+    },
+    "/trades/{id}/archive": {
+      "post": {
+        "operationId": "post_trades_id_archive",
+        "summary": "trading-journal:archive \u2014 /trades/{id}/archive",
+        "x-required-action": "trading-journal:archive",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted result after commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Archive"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ]
+      }
+    },
+    "/trades/{id}/history": {
+      "get": {
+        "operationId": "get_trades_id_history",
+        "summary": "trading-journal:read \u2014 /trades/{id}/history",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ]
+      }
+    },
+    "/imports/preview": {
+      "post": {
+        "operationId": "post_imports_preview",
+        "summary": "trading-journal:import \u2014 /imports/preview",
+        "x-required-action": "trading-journal:import",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                },
+                "examples": {
+                  "import-preview": {
+                    "value": {
+                      "rows": [
+                        {
+                          "index": 0,
+                          "id": "synthetic-import-001",
+                          "status": "valid",
+                          "code": null,
+                          "message": "Validated synthetic row.",
+                          "existingTradeId": null
+                        }
+                      ],
+                      "canCommit": true,
+                      "retrievedAt": "2025-02-11T18:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Import"
+              },
+              "examples": {
+                "import-preview": {
+                  "value": {
+                    "clientBatchId": "synthetic-batch-001",
+                    "rows": [
+                      {
+                        "id": "synthetic-import-001",
+                        "instrument": {
+                          "symbol": "SYNTH",
+                          "kind": "stock",
+                          "strike": null,
+                          "expiration": null,
+                          "multiplier": 1,
+                          "contractLabel": "",
+                          "strategyTag": ""
+                        },
+                        "tradingDate": "2025-02-10",
+                        "enteredAt": null,
+                        "exitedAt": null,
+                        "timezone": "America/Los_Angeles",
+                        "mode": "paper",
+                        "entryPrice": "100.00",
+                        "exitPrice": "104.00",
+                        "quantity": 10,
+                        "fees": "1.00",
+                        "currency": "USD",
+                        "fullyClosed": true,
+                        "review": {
+                          "course": "Synthetic foundations",
+                          "processQuality": "followed",
+                          "errorCategory": "none",
+                          "disciplineScore": 9,
+                          "note": "Synthetic example: followed the planned exit.",
+                          "nextAction": "Review entry confirmation."
+                        },
+                        "learningLink": null,
+                        "source": {
+                          "kind": "canonical-json",
+                          "namespace": "synthetic-file-v1",
+                          "key": "row-stock-001"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/imports": {
+      "post": {
+        "operationId": "post_imports",
+        "summary": "trading-journal:import \u2014 /imports",
+        "x-required-action": "trading-journal:import",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Persisted result after commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReceipt"
+                },
+                "examples": {
+                  "import-commit": {
+                    "value": {
+                      "id": "synthetic-receipt-001",
+                      "clientBatchId": "synthetic-batch-001",
+                      "tradeIds": [
+                        "synthetic-import-001"
+                      ],
+                      "rowCount": 1,
+                      "actorId": "synthetic-agent",
+                      "recordedAt": "2025-02-11T18:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Import"
+              },
+              "examples": {
+                "import-commit": {
+                  "value": {
+                    "clientBatchId": "synthetic-batch-001",
+                    "rows": [
+                      {
+                        "id": "synthetic-import-001",
+                        "instrument": {
+                          "symbol": "SYNTH",
+                          "kind": "stock",
+                          "strike": null,
+                          "expiration": null,
+                          "multiplier": 1,
+                          "contractLabel": "",
+                          "strategyTag": ""
+                        },
+                        "tradingDate": "2025-02-10",
+                        "enteredAt": null,
+                        "exitedAt": null,
+                        "timezone": "America/Los_Angeles",
+                        "mode": "paper",
+                        "entryPrice": "100.00",
+                        "exitPrice": "104.00",
+                        "quantity": 10,
+                        "fees": "1.00",
+                        "currency": "USD",
+                        "fullyClosed": true,
+                        "review": {
+                          "course": "Synthetic foundations",
+                          "processQuality": "followed",
+                          "errorCategory": "none",
+                          "disciplineScore": 9,
+                          "note": "Synthetic example: followed the planned exit.",
+                          "nextAction": "Review entry confirmation."
+                        },
+                        "learningLink": null,
+                        "source": {
+                          "kind": "canonical-json",
+                          "namespace": "synthetic-file-v1",
+                          "key": "row-stock-001"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ]
+      }
+    },
+    "/summary": {
+      "get": {
+        "operationId": "get_summary",
+        "summary": "trading-journal:read \u2014 /summary",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                },
+                "examples": {
+                  "two-trades": {
+                    "value": {
+                      "mode": "paper",
+                      "from": "2025-02-01",
+                      "to": "2025-02-28",
+                      "symbol": null,
+                      "count": 2,
+                      "wins": 1,
+                      "losses": 1,
+                      "breakeven": 0,
+                      "netPnl": "-12.00",
+                      "winRate": "0.500000",
+                      "averageWin": "39.00",
+                      "averageLoss": "51.00",
+                      "expectancy": "-6.00",
+                      "averageDiscipline": "9.500000",
+                      "winLossRatio": "0.764706",
+                      "calculationVersion": "journal-v1",
+                      "scope": "active_closed_lots_after_entered_costs",
+                      "retrievedAt": "2025-02-11T18:00:01Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "paper",
+                "real"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9.-]{0,19}$"
+            }
+          }
+        ]
+      }
+    },
+    "/calculations/abc": {
+      "post": {
+        "operationId": "post_calculations_abc",
+        "summary": "trading-journal:read \u2014 /calculations/abc",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbcResult"
+                },
+                "examples": {
+                  "abc": {
+                    "value": {
+                      "setupBudget": "100.00",
+                      "dailyLimit": "300.00",
+                      "lossPerContract": "100.00",
+                      "layers": [
+                        {
+                          "name": "A",
+                          "ratio": "20",
+                          "budget": "20.00",
+                          "contracts": 0,
+                          "plannedStopLoss": "0.00",
+                          "premiumPaid": "0.00"
+                        },
+                        {
+                          "name": "B",
+                          "ratio": "50",
+                          "budget": "50.00",
+                          "contracts": 0,
+                          "plannedStopLoss": "0.00",
+                          "premiumPaid": "0.00"
+                        },
+                        {
+                          "name": "C",
+                          "ratio": "30",
+                          "budget": "30.00",
+                          "contracts": 0,
+                          "plannedStopLoss": "0.00",
+                          "premiumPaid": "0.00"
+                        }
+                      ],
+                      "plannedStopLoss": "0.00",
+                      "totalPremiumAtRisk": "0.00",
+                      "unusedBudget": "100.00",
+                      "affordable": true,
+                      "assumption": "Planned stop loss is not guaranteed; total premium can be lost.",
+                      "calculationVersion": "abc-v1"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbcInput"
+              },
+              "examples": {
+                "abc": {
+                  "value": {
+                    "account": "10000",
+                    "riskPercent": "1",
+                    "dailyPercent": "3",
+                    "entry": "2",
+                    "stop": "1",
+                    "ratios": [
+                      "20",
+                      "50",
+                      "30"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/greeks": {
+      "post": {
+        "operationId": "post_calculations_greeks",
+        "summary": "trading-journal:read \u2014 /calculations/greeks",
+        "x-required-action": "trading-journal:read",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fresh read or stateless result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GreeksResult"
+                },
+                "examples": {
+                  "greeks": {
+                    "value": {
+                      "rawProjection": "2.560000",
+                      "projectedPremium": "2.560000",
+                      "floored": false,
+                      "observedMinusProjected": "-0.060000",
+                      "assumption": "Local fixed-Greeks approximation; theta per calendar day and IV change in percentage points.",
+                      "calculationVersion": "greeks-v1"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, fields, key or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing module action or invalid cookie origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unavailable app/resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID/source/state/idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version/storage conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 256000 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Financial/relationship criteria invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GreeksInput"
+              },
+              "examples": {
+                "greeks": {
+                  "value": {
+                    "premium": "2",
+                    "spot": "100",
+                    "ivPercent": "20",
+                    "delta": "0.50",
+                    "gamma": "0.02",
+                    "theta": "-0.05",
+                    "vega": "0.10",
+                    "move": "1",
+                    "elapsedHours": "24",
+                    "ivChangePoints": "1",
+                    "observedPremium": "2.50"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "life_session"
+      }
+    },
+    "schemas": {
+      "Instrument": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9.-]{0,19}$"
+          },
+          "kind": {
+            "enum": [
+              "stock",
+              "call",
+              "put"
+            ]
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+                "description": "Nonnegative decimal string; semantic bounds in data contract."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "multiplier": {
+            "enum": [
+              1,
+              100
+            ]
+          },
+          "contractLabel": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "strategyTag": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "symbol",
+          "kind",
+          "strike",
+          "expiration",
+          "multiplier"
+        ],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "maxLength": 80,
+            "default": ""
+          },
+          "processQuality": {
+            "enum": [
+              "followed",
+              "violated",
+              "unknown"
+            ],
+            "default": "unknown"
+          },
+          "errorCategory": {
+            "enum": [
+              "none",
+              "system",
+              "psychology",
+              "other",
+              "unknown"
+            ],
+            "default": "unknown"
+          },
+          "disciplineScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10,
+            "default": null
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "default": ""
+          },
+          "nextAction": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "LearningLink": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "milestoneId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "learningUnitId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          }
+        },
+        "required": [
+          "goalId",
+          "milestoneId",
+          "learningUnitId"
+        ],
+        "additionalProperties": false
+      },
+      "SourceInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "manual",
+              "canonical-json",
+              "canonical-csv",
+              "browser-backup"
+            ]
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "namespace",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "SourceRecord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "manual",
+              "canonical-json",
+              "canonical-csv",
+              "browser-backup"
+            ]
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "importedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "namespace",
+          "key",
+          "importedAt"
+        ],
+        "additionalProperties": false
+      },
+      "TradeFields": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/Instrument"
+          },
+          "tradingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "enteredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exitedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "mode": {
+            "enum": [
+              "paper",
+              "real"
+            ]
+          },
+          "entryPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "exitPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "fees": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,2})?$"
+          },
+          "currency": {
+            "const": "USD"
+          },
+          "fullyClosed": {
+            "const": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "learningLink": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "instrument",
+          "tradingDate",
+          "timezone",
+          "mode",
+          "entryPrice",
+          "exitPrice",
+          "quantity",
+          "fees",
+          "currency",
+          "fullyClosed"
+        ],
+        "additionalProperties": false
+      },
+      "TradeCreate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "instrument": {
+            "$ref": "#/components/schemas/Instrument"
+          },
+          "tradingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "enteredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exitedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "mode": {
+            "enum": [
+              "paper",
+              "real"
+            ]
+          },
+          "entryPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "exitPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "fees": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,2})?$"
+          },
+          "currency": {
+            "const": "USD"
+          },
+          "fullyClosed": {
+            "const": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "learningLink": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceInput"
+          }
+        },
+        "required": [
+          "id",
+          "instrument",
+          "tradingDate",
+          "timezone",
+          "mode",
+          "entryPrice",
+          "exitPrice",
+          "quantity",
+          "fees",
+          "currency",
+          "fullyClosed",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "Correction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "data": {
+            "$ref": "#/components/schemas/TradeFields"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "reason",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Archive": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "TradeRecord": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/Instrument"
+          },
+          "tradingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "enteredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exitedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "mode": {
+            "enum": [
+              "paper",
+              "real"
+            ]
+          },
+          "entryPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "exitPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "fees": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,2})?$"
+          },
+          "currency": {
+            "const": "USD"
+          },
+          "fullyClosed": {
+            "const": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "learningLink": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceRecord"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "archiveReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "updatedBy": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "instrument",
+          "tradingDate",
+          "enteredAt",
+          "exitedAt",
+          "timezone",
+          "mode",
+          "entryPrice",
+          "exitPrice",
+          "quantity",
+          "fees",
+          "currency",
+          "fullyClosed",
+          "review",
+          "learningLink",
+          "id",
+          "source",
+          "state",
+          "archiveReason",
+          "createdAt",
+          "updatedAt",
+          "createdBy",
+          "updatedBy",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "Calculated": {
+        "type": "object",
+        "properties": {
+          "grossPnl": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "netPnl": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "entryCost": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "priceRoi": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "netRoi": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "outcome": {
+            "enum": [
+              "win",
+              "loss",
+              "breakeven"
+            ]
+          },
+          "decisionLabel": {
+            "enum": [
+              "Good Win",
+              "Good Loss",
+              "Bad Win",
+              "Bad Loss",
+              "Breakeven",
+              "Unknown"
+            ]
+          },
+          "calculationVersion": {
+            "const": "journal-v1"
+          }
+        },
+        "required": [
+          "grossPnl",
+          "netPnl",
+          "entryCost",
+          "priceRoi",
+          "netRoi",
+          "outcome",
+          "decisionLabel",
+          "calculationVersion"
+        ],
+        "additionalProperties": false
+      },
+      "TradeView": {
+        "type": "object",
+        "properties": {
+          "trade": {
+            "$ref": "#/components/schemas/TradeRecord"
+          },
+          "calculated": {
+            "$ref": "#/components/schemas/Calculated"
+          }
+        },
+        "required": [
+          "trade",
+          "calculated"
+        ],
+        "additionalProperties": false
+      },
+      "TradeDetail": {
+        "type": "object",
+        "properties": {
+          "trade": {
+            "$ref": "#/components/schemas/TradeRecord"
+          },
+          "calculated": {
+            "$ref": "#/components/schemas/Calculated"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "trade",
+          "calculated",
+          "retrievedAt"
+        ],
+        "additionalProperties": false
+      },
+      "TradePage": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TradeView"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "entries",
+          "nextCursor",
+          "retrievedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Revision": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "tradeId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "beforeVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "afterVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "actorId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operation": {
+            "enum": [
+              "create",
+              "correct",
+              "archive"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "changes": {
+            "type": "object",
+            "description": "Changed validated editable source fields only; JSON object, no server secrets."
+          }
+        },
+        "required": [
+          "id",
+          "tradeId",
+          "beforeVersion",
+          "afterVersion",
+          "actorId",
+          "recordedAt",
+          "operation",
+          "reason",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryPage": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "entries",
+          "nextCursor",
+          "retrievedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Import": {
+        "type": "object",
+        "properties": {
+          "clientBatchId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TradeCreate"
+            },
+            "minItems": 1,
+            "maxItems": 25
+          }
+        },
+        "required": [
+          "clientBatchId",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "PreviewRow": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "duplicate",
+              "invalid",
+              "source_conflict"
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "existingTradeId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "id",
+          "status",
+          "code",
+          "message",
+          "existingTradeId"
+        ],
+        "additionalProperties": false
+      },
+      "ImportPreview": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewRow"
+            },
+            "maxItems": 25
+          },
+          "canCommit": {
+            "type": "boolean"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "rows",
+          "canCommit",
+          "retrievedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ImportReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "clientBatchId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+          },
+          "tradeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+            },
+            "maxItems": 25
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "actorId": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "clientBatchId",
+          "tradeIds",
+          "rowCount",
+          "actorId",
+          "recordedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "enum": [
+              "paper",
+              "real"
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "breakeven": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "netPnl": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "winRate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "averageWin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "averageLoss": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "expectancy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "averageDiscipline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "winLossRatio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "calculationVersion": {
+            "const": "journal-v1"
+          },
+          "scope": {
+            "const": "active_closed_lots_after_entered_costs"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "mode",
+          "from",
+          "to",
+          "symbol",
+          "count",
+          "wins",
+          "losses",
+          "breakeven",
+          "netPnl",
+          "winRate",
+          "averageWin",
+          "averageLoss",
+          "expectancy",
+          "averageDiscipline",
+          "winLossRatio",
+          "calculationVersion",
+          "scope",
+          "retrievedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AbcInput": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "riskPercent": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "dailyPercent": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "entry": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "stop": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "ratios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+              "description": "Nonnegative decimal string; semantic bounds in data contract."
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "account",
+          "riskPercent",
+          "dailyPercent",
+          "entry",
+          "stop",
+          "ratios"
+        ],
+        "additionalProperties": false
+      },
+      "AbcLayer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "ratio": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "budget": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "contracts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "plannedStopLoss": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "premiumPaid": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          }
+        },
+        "required": [
+          "name",
+          "ratio",
+          "budget",
+          "contracts",
+          "plannedStopLoss",
+          "premiumPaid"
+        ],
+        "additionalProperties": false
+      },
+      "AbcResult": {
+        "type": "object",
+        "properties": {
+          "setupBudget": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "dailyLimit": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "lossPerContract": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcLayer"
+            },
+            "maxItems": 3
+          },
+          "plannedStopLoss": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "totalPremiumAtRisk": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "unusedBudget": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "affordable": {
+            "type": "boolean"
+          },
+          "assumption": {
+            "const": "Planned stop loss is not guaranteed; total premium can be lost."
+          },
+          "calculationVersion": {
+            "const": "abc-v1"
+          }
+        },
+        "required": [
+          "setupBudget",
+          "dailyLimit",
+          "lossPerContract",
+          "layers",
+          "plannedStopLoss",
+          "totalPremiumAtRisk",
+          "unusedBudget",
+          "affordable",
+          "assumption",
+          "calculationVersion"
+        ],
+        "additionalProperties": false
+      },
+      "GreeksInput": {
+        "type": "object",
+        "properties": {
+          "premium": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "spot": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "ivPercent": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "delta": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "gamma": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "theta": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "vega": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "move": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "elapsedHours": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+            "description": "Nonnegative decimal string; semantic bounds in data contract."
+          },
+          "ivChangePoints": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "observedPremium": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,6})?$",
+                "description": "Nonnegative decimal string; semantic bounds in data contract."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "premium",
+          "spot",
+          "ivPercent",
+          "delta",
+          "gamma",
+          "theta",
+          "vega",
+          "move",
+          "elapsedHours",
+          "ivChangePoints"
+        ],
+        "additionalProperties": false
+      },
+      "GreeksResult": {
+        "type": "object",
+        "properties": {
+          "rawProjection": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "projectedPremium": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+          },
+          "floored": {
+            "type": "boolean"
+          },
+          "observedMinusProjected": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assumption": {
+            "const": "Local fixed-Greeks approximation; theta per calendar day and IV change in percentage points."
+          },
+          "calculationVersion": {
+            "const": "greeks-v1"
+          }
+        },
+        "required": [
+          "rawProjection",
+          "projectedPremium",
+          "floored",
+          "observedMinusProjected",
+          "assumption",
+          "calculationVersion"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "requestId": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "recovery": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

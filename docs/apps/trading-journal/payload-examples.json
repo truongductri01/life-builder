@@ -1,0 +1,600 @@
+{
+  "notice": "Synthetic fixtures only. Headers contain placeholders. Do not submit any live records until builder deployment handoff. Calculated fields are response-only. Create/import examples are alternatives in independent empty synthetic datasets; summary uses only create-stock and create-option.",
+  "examples": [
+    {
+      "name": "create",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/trades",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "synthetic-create-001"
+      },
+      "body": {
+        "id": "synthetic-stock-001",
+        "instrument": {
+          "symbol": "SYNTH",
+          "kind": "stock",
+          "strike": null,
+          "expiration": null,
+          "multiplier": 1,
+          "contractLabel": "",
+          "strategyTag": ""
+        },
+        "tradingDate": "2025-02-10",
+        "enteredAt": null,
+        "exitedAt": null,
+        "timezone": "America/Los_Angeles",
+        "mode": "paper",
+        "entryPrice": "100.00",
+        "exitPrice": "104.00",
+        "quantity": 10,
+        "fees": "1.00",
+        "currency": "USD",
+        "fullyClosed": true,
+        "review": {
+          "course": "Synthetic foundations",
+          "processQuality": "followed",
+          "errorCategory": "none",
+          "disciplineScore": 9,
+          "note": "Synthetic example: followed the planned exit.",
+          "nextAction": "Review entry confirmation."
+        },
+        "learningLink": null,
+        "source": {
+          "kind": "manual",
+          "namespace": null,
+          "key": null
+        }
+      },
+      "requestSchema": "TradeCreate",
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "trade": {
+          "id": "synthetic-stock-001",
+          "instrument": {
+            "symbol": "SYNTH",
+            "kind": "stock",
+            "strike": null,
+            "expiration": null,
+            "multiplier": 1,
+            "contractLabel": "",
+            "strategyTag": ""
+          },
+          "tradingDate": "2025-02-10",
+          "enteredAt": null,
+          "exitedAt": null,
+          "timezone": "America/Los_Angeles",
+          "mode": "paper",
+          "entryPrice": "100.00",
+          "exitPrice": "104.00",
+          "quantity": 10,
+          "fees": "1.00",
+          "currency": "USD",
+          "fullyClosed": true,
+          "review": {
+            "course": "Synthetic foundations",
+            "processQuality": "followed",
+            "errorCategory": "none",
+            "disciplineScore": 9,
+            "note": "Synthetic example: followed the planned exit.",
+            "nextAction": "Review entry confirmation."
+          },
+          "learningLink": null,
+          "source": {
+            "kind": "manual",
+            "namespace": null,
+            "key": null,
+            "importedAt": null
+          },
+          "state": "active",
+          "archiveReason": null,
+          "createdAt": "2025-02-11T18:00:00Z",
+          "updatedAt": "2025-02-11T18:00:00Z",
+          "createdBy": "synthetic-agent",
+          "updatedBy": "synthetic-agent",
+          "version": "opaque-v1"
+        },
+        "calculated": {
+          "grossPnl": "40.00",
+          "netPnl": "39.00",
+          "entryCost": "1000.00",
+          "priceRoi": "0.040000",
+          "netRoi": "0.039000",
+          "outcome": "win",
+          "decisionLabel": "Good Win",
+          "calculationVersion": "journal-v1"
+        },
+        "retrievedAt": "2025-02-11T18:00:01Z"
+      },
+      "responseSchema": "TradeDetail",
+      "persistenceVerification": "GET /trades/synthetic-stock-001, compare source fields/version/calculated 39.00, then refresh actual page. Response confirms committed record, not brokerage execution."
+    },
+    {
+      "name": "import-preview",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/imports/preview",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "clientBatchId": "synthetic-batch-001",
+        "rows": [
+          {
+            "id": "synthetic-import-001",
+            "instrument": {
+              "symbol": "SYNTH",
+              "kind": "stock",
+              "strike": null,
+              "expiration": null,
+              "multiplier": 1,
+              "contractLabel": "",
+              "strategyTag": ""
+            },
+            "tradingDate": "2025-02-10",
+            "enteredAt": null,
+            "exitedAt": null,
+            "timezone": "America/Los_Angeles",
+            "mode": "paper",
+            "entryPrice": "100.00",
+            "exitPrice": "104.00",
+            "quantity": 10,
+            "fees": "1.00",
+            "currency": "USD",
+            "fullyClosed": true,
+            "review": {
+              "course": "Synthetic foundations",
+              "processQuality": "followed",
+              "errorCategory": "none",
+              "disciplineScore": 9,
+              "note": "Synthetic example: followed the planned exit.",
+              "nextAction": "Review entry confirmation."
+            },
+            "learningLink": null,
+            "source": {
+              "kind": "canonical-json",
+              "namespace": "synthetic-file-v1",
+              "key": "row-stock-001"
+            }
+          }
+        ]
+      },
+      "requestSchema": "Import",
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "rows": [
+          {
+            "index": 0,
+            "id": "synthetic-import-001",
+            "status": "valid",
+            "code": null,
+            "message": "Validated synthetic row.",
+            "existingTradeId": null
+          }
+        ],
+        "canCommit": true,
+        "retrievedAt": "2025-02-11T18:00:00Z"
+      },
+      "responseSchema": "ImportPreview",
+      "persistenceVerification": "Stateless; no journal or learning record saved."
+    },
+    {
+      "name": "import-commit",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/imports",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "synthetic-import-001"
+      },
+      "body": {
+        "clientBatchId": "synthetic-batch-001",
+        "rows": [
+          {
+            "id": "synthetic-import-001",
+            "instrument": {
+              "symbol": "SYNTH",
+              "kind": "stock",
+              "strike": null,
+              "expiration": null,
+              "multiplier": 1,
+              "contractLabel": "",
+              "strategyTag": ""
+            },
+            "tradingDate": "2025-02-10",
+            "enteredAt": null,
+            "exitedAt": null,
+            "timezone": "America/Los_Angeles",
+            "mode": "paper",
+            "entryPrice": "100.00",
+            "exitPrice": "104.00",
+            "quantity": 10,
+            "fees": "1.00",
+            "currency": "USD",
+            "fullyClosed": true,
+            "review": {
+              "course": "Synthetic foundations",
+              "processQuality": "followed",
+              "errorCategory": "none",
+              "disciplineScore": 9,
+              "note": "Synthetic example: followed the planned exit.",
+              "nextAction": "Review entry confirmation."
+            },
+            "learningLink": null,
+            "source": {
+              "kind": "canonical-json",
+              "namespace": "synthetic-file-v1",
+              "key": "row-stock-001"
+            }
+          }
+        ]
+      },
+      "requestSchema": "Import",
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "id": "synthetic-receipt-001",
+        "clientBatchId": "synthetic-batch-001",
+        "tradeIds": [
+          "synthetic-import-001"
+        ],
+        "rowCount": 1,
+        "actorId": "synthetic-agent",
+        "recordedAt": "2025-02-11T18:00:00Z"
+      },
+      "responseSchema": "ImportReceipt",
+      "persistenceVerification": "GET each returned trade ID; GET summary with mode=paper; refresh page. Do not commit both synthetic create/import variants as real trades."
+    },
+    {
+      "name": "correction",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/trades/synthetic-stock-001",
+      "method": "PATCH",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "synthetic-correction-001"
+      },
+      "body": {
+        "expectedVersion": "opaque-v1",
+        "reason": "Clarify synthetic review action.",
+        "data": {
+          "instrument": {
+            "symbol": "SYNTH",
+            "kind": "stock",
+            "strike": null,
+            "expiration": null,
+            "multiplier": 1,
+            "contractLabel": "",
+            "strategyTag": ""
+          },
+          "tradingDate": "2025-02-10",
+          "enteredAt": null,
+          "exitedAt": null,
+          "timezone": "America/Los_Angeles",
+          "mode": "paper",
+          "entryPrice": "100.00",
+          "exitPrice": "104.00",
+          "quantity": 10,
+          "fees": "1.00",
+          "currency": "USD",
+          "fullyClosed": true,
+          "review": {
+            "course": "Synthetic foundations",
+            "processQuality": "followed",
+            "errorCategory": "none",
+            "disciplineScore": 9,
+            "note": "Synthetic example: followed the planned exit.",
+            "nextAction": "Review one additional replay example."
+          },
+          "learningLink": null
+        }
+      },
+      "requestSchema": "Correction",
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "trade": {
+          "id": "synthetic-stock-001",
+          "instrument": {
+            "symbol": "SYNTH",
+            "kind": "stock",
+            "strike": null,
+            "expiration": null,
+            "multiplier": 1,
+            "contractLabel": "",
+            "strategyTag": ""
+          },
+          "tradingDate": "2025-02-10",
+          "enteredAt": null,
+          "exitedAt": null,
+          "timezone": "America/Los_Angeles",
+          "mode": "paper",
+          "entryPrice": "100.00",
+          "exitPrice": "104.00",
+          "quantity": 10,
+          "fees": "1.00",
+          "currency": "USD",
+          "fullyClosed": true,
+          "review": {
+            "course": "Synthetic foundations",
+            "processQuality": "followed",
+            "errorCategory": "none",
+            "disciplineScore": 9,
+            "note": "Synthetic example: followed the planned exit.",
+            "nextAction": "Review one additional replay example."
+          },
+          "learningLink": null,
+          "source": {
+            "kind": "manual",
+            "namespace": null,
+            "key": null,
+            "importedAt": null
+          },
+          "state": "active",
+          "archiveReason": null,
+          "createdAt": "2025-02-11T18:00:00Z",
+          "updatedAt": "2025-02-11T18:00:00Z",
+          "createdBy": "synthetic-agent",
+          "updatedBy": "synthetic-agent",
+          "version": "opaque-v2"
+        },
+        "calculated": {
+          "grossPnl": "40.00",
+          "netPnl": "39.00",
+          "entryCost": "1000.00",
+          "priceRoi": "0.040000",
+          "netRoi": "0.039000",
+          "outcome": "win",
+          "decisionLabel": "Good Win",
+          "calculationVersion": "journal-v1"
+        },
+        "retrievedAt": "2025-02-11T18:00:01Z"
+      },
+      "responseSchema": "TradeDetail",
+      "persistenceVerification": "GET trade then history; confirm new version, actor, changed nextAction and unchanged netPnl. Stale version gives 412; reconcile rather than overwrite."
+    },
+    {
+      "name": "abc",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/calculations/abc",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "account": "10000",
+        "riskPercent": "1",
+        "dailyPercent": "3",
+        "entry": "2",
+        "stop": "1",
+        "ratios": [
+          "20",
+          "50",
+          "30"
+        ]
+      },
+      "requestSchema": "AbcInput",
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "setupBudget": "100.00",
+        "dailyLimit": "300.00",
+        "lossPerContract": "100.00",
+        "layers": [
+          {
+            "name": "A",
+            "ratio": "20",
+            "budget": "20.00",
+            "contracts": 0,
+            "plannedStopLoss": "0.00",
+            "premiumPaid": "0.00"
+          },
+          {
+            "name": "B",
+            "ratio": "50",
+            "budget": "50.00",
+            "contracts": 0,
+            "plannedStopLoss": "0.00",
+            "premiumPaid": "0.00"
+          },
+          {
+            "name": "C",
+            "ratio": "30",
+            "budget": "30.00",
+            "contracts": 0,
+            "plannedStopLoss": "0.00",
+            "premiumPaid": "0.00"
+          }
+        ],
+        "plannedStopLoss": "0.00",
+        "totalPremiumAtRisk": "0.00",
+        "unusedBudget": "100.00",
+        "affordable": true,
+        "assumption": "Planned stop loss is not guaranteed; total premium can be lost.",
+        "calculationVersion": "abc-v1"
+      },
+      "responseSchema": "AbcResult",
+      "persistenceVerification": "Stateless; no journal or learning record saved."
+    },
+    {
+      "name": "greeks",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/calculations/greeks",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "premium": "2",
+        "spot": "100",
+        "ivPercent": "20",
+        "delta": "0.50",
+        "gamma": "0.02",
+        "theta": "-0.05",
+        "vega": "0.10",
+        "move": "1",
+        "elapsedHours": "24",
+        "ivChangePoints": "1",
+        "observedPremium": "2.50"
+      },
+      "requestSchema": "GreeksInput",
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "rawProjection": "2.560000",
+        "projectedPremium": "2.560000",
+        "floored": false,
+        "observedMinusProjected": "-0.060000",
+        "assumption": "Local fixed-Greeks approximation; theta per calendar day and IV change in percentage points.",
+        "calculationVersion": "greeks-v1"
+      },
+      "responseSchema": "GreeksResult",
+      "persistenceVerification": "Stateless; no journal or learning record saved."
+    },
+    {
+      "name": "create-option",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/trades",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "synthetic-create-option-001"
+      },
+      "body": {
+        "id": "synthetic-call-001",
+        "instrument": {
+          "symbol": "TEST",
+          "kind": "call",
+          "strike": "100.00",
+          "expiration": "2025-03-21",
+          "multiplier": 100,
+          "contractLabel": "TEST 100 Call",
+          "strategyTag": ""
+        },
+        "tradingDate": "2025-02-11",
+        "enteredAt": null,
+        "exitedAt": null,
+        "timezone": "America/Los_Angeles",
+        "mode": "paper",
+        "entryPrice": "2.00",
+        "exitPrice": "1.50",
+        "quantity": 1,
+        "fees": "1.00",
+        "currency": "USD",
+        "fullyClosed": true,
+        "review": {
+          "course": "Synthetic foundations",
+          "processQuality": "followed",
+          "errorCategory": "none",
+          "disciplineScore": 10,
+          "note": "Synthetic example: a rule-following loss.",
+          "nextAction": "Review entry confirmation."
+        },
+        "learningLink": null,
+        "source": {
+          "kind": "manual",
+          "namespace": null,
+          "key": null
+        }
+      },
+      "requestSchema": "TradeCreate",
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "trade": {
+          "id": "synthetic-call-001",
+          "instrument": {
+            "symbol": "TEST",
+            "kind": "call",
+            "strike": "100.00",
+            "expiration": "2025-03-21",
+            "multiplier": 100,
+            "contractLabel": "TEST 100 Call",
+            "strategyTag": ""
+          },
+          "tradingDate": "2025-02-11",
+          "enteredAt": null,
+          "exitedAt": null,
+          "timezone": "America/Los_Angeles",
+          "mode": "paper",
+          "entryPrice": "2.00",
+          "exitPrice": "1.50",
+          "quantity": 1,
+          "fees": "1.00",
+          "currency": "USD",
+          "fullyClosed": true,
+          "review": {
+            "course": "Synthetic foundations",
+            "processQuality": "followed",
+            "errorCategory": "none",
+            "disciplineScore": 10,
+            "note": "Synthetic example: a rule-following loss.",
+            "nextAction": "Review entry confirmation."
+          },
+          "learningLink": null,
+          "source": {
+            "kind": "manual",
+            "namespace": null,
+            "key": null,
+            "importedAt": null
+          },
+          "state": "active",
+          "archiveReason": null,
+          "createdAt": "2025-02-11T18:00:00Z",
+          "updatedAt": "2025-02-11T18:00:00Z",
+          "createdBy": "synthetic-agent",
+          "updatedBy": "synthetic-agent",
+          "version": "opaque-option-v1"
+        },
+        "calculated": {
+          "grossPnl": "-50.00",
+          "netPnl": "-51.00",
+          "entryCost": "200.00",
+          "priceRoi": "-0.250000",
+          "netRoi": "-0.255000",
+          "outcome": "loss",
+          "decisionLabel": "Good Loss",
+          "calculationVersion": "journal-v1"
+        },
+        "retrievedAt": "2025-02-11T18:00:01Z"
+      },
+      "responseSchema": "TradeDetail",
+      "persistenceVerification": "GET returned synthetic-call-001 and refresh the synthetic test page. Rule-following process can coexist with a loss."
+    },
+    {
+      "name": "summary",
+      "synthetic": true,
+      "endpoint": "/api/apps/trading-journal/v1/summary?mode=paper&from=2025-02-01&to=2025-02-28",
+      "method": "GET",
+      "headers": {
+        "Authorization": "Bearer <PRIVATE_AGENT_TOKEN>"
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "mode": "paper",
+        "from": "2025-02-01",
+        "to": "2025-02-28",
+        "symbol": null,
+        "count": 2,
+        "wins": 1,
+        "losses": 1,
+        "breakeven": 0,
+        "netPnl": "-12.00",
+        "winRate": "0.500000",
+        "averageWin": "39.00",
+        "averageLoss": "51.00",
+        "expectancy": "-6.00",
+        "averageDiscipline": "9.500000",
+        "winLossRatio": "0.764706",
+        "calculationVersion": "journal-v1",
+        "scope": "active_closed_lots_after_entered_costs",
+        "retrievedAt": "2025-02-11T18:00:01Z"
+      },
+      "responseSchema": "Summary",
+      "persistenceVerification": "Fresh read of synthetic stock + option fixture only; summary is a projection, not a saved trade."
+    }
+  ]
+}
