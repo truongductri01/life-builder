@@ -1,0 +1,462 @@
+{
+  "notes": [
+    "All examples are synthetic and independent unless stated.",
+    "Module source data: material, citations and source metadata. Shared calculations: progress, eligibility and completion; never accepted as module input.",
+    "Source checks are unverified where checkedAt/digest are null.",
+    "Shared response is schematic; existing repository contract is authoritative."
+  ],
+  "examples": [
+    {
+      "name": "Create course",
+      "synthetic": true,
+      "endpoint": "/api/apps/technical-learning/v1/courses",
+      "method": "POST",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "id": "course-synthetic-go",
+        "goalId": "goal-synthetic-go",
+        "title": "Go Service Practice",
+        "description": "Synthetic course for interface and contract tests.",
+        "status": "active"
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "id": "course-synthetic-go",
+        "goalId": "goal-synthetic-go",
+        "title": "Go Service Practice",
+        "description": "Synthetic course for interface and contract tests.",
+        "status": "active",
+        "type": "course",
+        "version": "version-course-1",
+        "actorId": "actor-synthetic-tutor",
+        "createdAt": "2030-01-08T04:00:00Z",
+        "updatedAt": "2030-01-08T04:00:00Z"
+      },
+      "persistenceVerification": "GET affected resource and compare IDs, returned version, edited fields; no completion awarded.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage."
+    },
+    {
+      "name": "Create source",
+      "synthetic": true,
+      "endpoint": "/api/apps/technical-learning/v1/courses/course-synthetic-go/sources",
+      "method": "POST",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "id": "source-synthetic-guide",
+        "title": "Synthetic Go Guide",
+        "kind": "document",
+        "edition": "Example edition",
+        "url": null,
+        "localFileHint": "synthetic-guide.pdf",
+        "sha256": null
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "id": "source-synthetic-guide",
+        "title": "Synthetic Go Guide",
+        "kind": "document",
+        "edition": "Example edition",
+        "url": null,
+        "localFileHint": "synthetic-guide.pdf",
+        "sha256": null,
+        "courseId": "course-synthetic-go",
+        "type": "source",
+        "version": "version-source-1",
+        "actorId": "actor-synthetic-tutor",
+        "createdAt": "2030-01-08T04:00:00Z",
+        "updatedAt": "2030-01-08T04:00:00Z"
+      },
+      "persistenceVerification": "GET course source list; find exact source ID/version. Source metadata is an unverified claim.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage."
+    },
+    {
+      "name": "Create prepared material",
+      "synthetic": true,
+      "endpoint": "/api/apps/technical-learning/v1/courses/course-synthetic-go/lessons",
+      "method": "POST",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "id": "lesson-synthetic-append",
+        "learningUnitId": "unit-synthetic-append",
+        "title": "Append and Read",
+        "learningGoal": "Trace two inserts and an invalid read.",
+        "durationMinutes": 30,
+        "status": "prepared",
+        "sections": [
+          {
+            "id": "goal",
+            "label": "Learning goal",
+            "kind": "goal",
+            "origin": "supplement",
+            "markdown": "Trace records by position."
+          },
+          {
+            "id": "exercise",
+            "label": "Try it",
+            "kind": "exercise",
+            "origin": "supplement",
+            "markdown": "Append two sample records, then predict an invalid read."
+          },
+          {
+            "id": "checkpoint",
+            "label": "Explain your result",
+            "kind": "checkpoint",
+            "origin": "supplement",
+            "markdown": "Explain the valid offsets and one storage limitation."
+          }
+        ],
+        "citations": [
+          {
+            "sourceId": "source-synthetic-guide",
+            "chapter": "Example 1",
+            "printedPages": "1\u20132",
+            "pdfStart": 3,
+            "pdfEnd": 4,
+            "sourceSha256": null,
+            "checkedAt": null
+          }
+        ]
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "id": "lesson-synthetic-append",
+        "learningUnitId": "unit-synthetic-append",
+        "title": "Append and Read",
+        "learningGoal": "Trace two inserts and an invalid read.",
+        "durationMinutes": 30,
+        "status": "prepared",
+        "sections": [
+          {
+            "id": "goal",
+            "label": "Learning goal",
+            "kind": "goal",
+            "origin": "supplement",
+            "markdown": "Trace records by position."
+          },
+          {
+            "id": "exercise",
+            "label": "Try it",
+            "kind": "exercise",
+            "origin": "supplement",
+            "markdown": "Append two sample records, then predict an invalid read."
+          },
+          {
+            "id": "checkpoint",
+            "label": "Explain your result",
+            "kind": "checkpoint",
+            "origin": "supplement",
+            "markdown": "Explain the valid offsets and one storage limitation."
+          }
+        ],
+        "citations": [
+          {
+            "sourceId": "source-synthetic-guide",
+            "chapter": "Example 1",
+            "printedPages": "1\u20132",
+            "pdfStart": 3,
+            "pdfEnd": 4,
+            "sourceSha256": null,
+            "checkedAt": null
+          }
+        ],
+        "courseId": "course-synthetic-go",
+        "type": "lesson",
+        "version": "version-lesson-1",
+        "actorId": "actor-synthetic-tutor",
+        "createdAt": "2030-01-08T04:00:00Z",
+        "updatedAt": "2030-01-08T04:00:00Z"
+      },
+      "persistenceVerification": "GET lesson and revisions; verify content/version. GET shared context and verify unit completion unchanged.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage."
+    },
+    {
+      "name": "Atomic module import",
+      "synthetic": true,
+      "endpoint": "/api/apps/technical-learning/v1/imports",
+      "method": "POST",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "courses": [
+          {
+            "id": "course-synthetic-go",
+            "goalId": "goal-synthetic-go",
+            "title": "Go Service Practice",
+            "description": "Synthetic course for interface and contract tests.",
+            "status": "active",
+            "expectedVersion": null
+          }
+        ],
+        "sources": [
+          {
+            "id": "source-synthetic-guide",
+            "title": "Synthetic Go Guide",
+            "kind": "document",
+            "edition": "Example edition",
+            "url": null,
+            "localFileHint": "synthetic-guide.pdf",
+            "sha256": null,
+            "courseId": "course-synthetic-go",
+            "expectedVersion": null
+          }
+        ],
+        "lessons": [
+          {
+            "id": "lesson-synthetic-append",
+            "learningUnitId": "unit-synthetic-append",
+            "title": "Append and Read",
+            "learningGoal": "Trace two inserts and an invalid read.",
+            "durationMinutes": 30,
+            "status": "prepared",
+            "sections": [
+              {
+                "id": "goal",
+                "label": "Learning goal",
+                "kind": "goal",
+                "origin": "supplement",
+                "markdown": "Trace records by position."
+              },
+              {
+                "id": "exercise",
+                "label": "Try it",
+                "kind": "exercise",
+                "origin": "supplement",
+                "markdown": "Append two sample records, then predict an invalid read."
+              },
+              {
+                "id": "checkpoint",
+                "label": "Explain your result",
+                "kind": "checkpoint",
+                "origin": "supplement",
+                "markdown": "Explain the valid offsets and one storage limitation."
+              }
+            ],
+            "citations": [
+              {
+                "sourceId": "source-synthetic-guide",
+                "chapter": "Example 1",
+                "printedPages": "1\u20132",
+                "pdfStart": 3,
+                "pdfEnd": 4,
+                "sourceSha256": null,
+                "checkedAt": null
+              }
+            ],
+            "courseId": "course-synthetic-go",
+            "expectedVersion": null
+          }
+        ]
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "records": [
+          {
+            "id": "course-synthetic-go",
+            "goalId": "goal-synthetic-go",
+            "title": "Go Service Practice",
+            "description": "Synthetic course for interface and contract tests.",
+            "status": "active",
+            "type": "course",
+            "version": "version-course-1",
+            "actorId": "actor-synthetic-tutor",
+            "createdAt": "2030-01-08T04:00:00Z",
+            "updatedAt": "2030-01-08T04:00:00Z"
+          },
+          {
+            "id": "source-synthetic-guide",
+            "title": "Synthetic Go Guide",
+            "kind": "document",
+            "edition": "Example edition",
+            "url": null,
+            "localFileHint": "synthetic-guide.pdf",
+            "sha256": null,
+            "courseId": "course-synthetic-go",
+            "type": "source",
+            "version": "version-source-1",
+            "actorId": "actor-synthetic-tutor",
+            "createdAt": "2030-01-08T04:00:00Z",
+            "updatedAt": "2030-01-08T04:00:00Z"
+          },
+          {
+            "id": "lesson-synthetic-append",
+            "learningUnitId": "unit-synthetic-append",
+            "title": "Append and Read",
+            "learningGoal": "Trace two inserts and an invalid read.",
+            "durationMinutes": 30,
+            "status": "prepared",
+            "sections": [
+              {
+                "id": "goal",
+                "label": "Learning goal",
+                "kind": "goal",
+                "origin": "supplement",
+                "markdown": "Trace records by position."
+              },
+              {
+                "id": "exercise",
+                "label": "Try it",
+                "kind": "exercise",
+                "origin": "supplement",
+                "markdown": "Append two sample records, then predict an invalid read."
+              },
+              {
+                "id": "checkpoint",
+                "label": "Explain your result",
+                "kind": "checkpoint",
+                "origin": "supplement",
+                "markdown": "Explain the valid offsets and one storage limitation."
+              }
+            ],
+            "citations": [
+              {
+                "sourceId": "source-synthetic-guide",
+                "chapter": "Example 1",
+                "printedPages": "1\u20132",
+                "pdfStart": 3,
+                "pdfEnd": 4,
+                "sourceSha256": null,
+                "checkedAt": null
+              }
+            ],
+            "courseId": "course-synthetic-go",
+            "type": "lesson",
+            "version": "version-lesson-1",
+            "actorId": "actor-synthetic-tutor",
+            "createdAt": "2030-01-08T04:00:00Z",
+            "updatedAt": "2030-01-08T04:00:00Z"
+          }
+        ],
+        "importedCount": 3,
+        "recordedAt": "2030-01-08T04:00:00Z"
+      },
+      "persistenceVerification": "Re-GET course, source list, lesson and revision; all three IDs persist. Retry same body/key returns identical response. Shared progress unchanged.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage."
+    },
+    {
+      "name": "Update material",
+      "synthetic": true,
+      "endpoint": "/api/apps/technical-learning/v1/lessons/lesson-synthetic-append",
+      "method": "PATCH",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": "version-lesson-1",
+        "learningGoal": "Explain append offsets and why an invalid read errors."
+      },
+      "expectedStatus": 200,
+      "expectedResponse": {
+        "id": "lesson-synthetic-append",
+        "learningUnitId": "unit-synthetic-append",
+        "title": "Append and Read",
+        "learningGoal": "Explain append offsets and why an invalid read errors.",
+        "durationMinutes": 30,
+        "status": "prepared",
+        "sections": [
+          {
+            "id": "goal",
+            "label": "Learning goal",
+            "kind": "goal",
+            "origin": "supplement",
+            "markdown": "Trace records by position."
+          },
+          {
+            "id": "exercise",
+            "label": "Try it",
+            "kind": "exercise",
+            "origin": "supplement",
+            "markdown": "Append two sample records, then predict an invalid read."
+          },
+          {
+            "id": "checkpoint",
+            "label": "Explain your result",
+            "kind": "checkpoint",
+            "origin": "supplement",
+            "markdown": "Explain the valid offsets and one storage limitation."
+          }
+        ],
+        "citations": [
+          {
+            "sourceId": "source-synthetic-guide",
+            "chapter": "Example 1",
+            "printedPages": "1\u20132",
+            "pdfStart": 3,
+            "pdfEnd": 4,
+            "sourceSha256": null,
+            "checkedAt": null
+          }
+        ],
+        "courseId": "course-synthetic-go",
+        "type": "lesson",
+        "version": "version-lesson-2",
+        "actorId": "actor-synthetic-tutor",
+        "createdAt": "2030-01-08T04:00:00Z",
+        "updatedAt": "2030-01-08T04:00:00Z"
+      },
+      "persistenceVerification": "GET lesson returns version-lesson-2 and edited goal; revisions include prior content; shared unit remains unchanged.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage."
+    },
+    {
+      "name": "Shared actual-learning partial report",
+      "synthetic": true,
+      "endpoint": "/api/v1/learning-updates",
+      "method": "POST",
+      "requiredHeaders": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "goalId": "goal-synthetic-go",
+        "milestoneId": "milestone-synthetic-service",
+        "learningUnitId": "unit-synthetic-append",
+        "expectedUnitVersion": "version-unit-1",
+        "kind": "partial",
+        "occurredAt": "2030-01-08T04:00:00Z",
+        "summary": "Synthetic learner predicted valid offsets; restart explanation still pending.",
+        "evidence": [
+          {
+            "criterionId": "criterion-synthetic-offsets",
+            "result": "met",
+            "note": "Synthetic reviewed answer matched offsets."
+          }
+        ],
+        "nextAction": "Review the restart explanation."
+      },
+      "expectedStatus": 201,
+      "expectedResponse": {
+        "update": {
+          "id": "update-synthetic-1",
+          "actorId": "actor-synthetic-tutor",
+          "kind": "partial"
+        },
+        "unit": {
+          "id": "unit-synthetic-append",
+          "status": "partial",
+          "version": "version-unit-2"
+        },
+        "progress": "<SERVER_CALCULATED_RESULT>"
+      },
+      "persistenceVerification": "Illustrative existing shared response; consult shared OpenAPI for exact envelope. GET shared context/history verifies update ID, attributed evidence and next unit. Module material unchanged.",
+      "preconditions": "Synthetic assigned goal goal-synthetic-go and unit unit-synthetic-append already exist in shared learning context; app deployed and scoped permissions granted. Independent create/import examples start with empty module storage.",
+      "expectedResponseIllustrative": true
+    }
+  ]
+}

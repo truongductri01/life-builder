@@ -1,0 +1,684 @@
+{
+  "notice": "All records, amounts, IDs and dates are SYNTHETIC, not live personal data. Replace headers privately; send only after deployed handoff.",
+  "examples": [
+    {
+      "label": "Register SYNTHETIC account",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/accounts?dataset=mock",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": null,
+        "sourceAccountKey": "synthetic-alpha",
+        "label": "SYNTHETIC Growth account",
+        "maskedNumber": "****0001",
+        "currency": "USD"
+      },
+      "expectedStatus": 201,
+      "expectedResponseSchema": "AccountWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "acct-synthetic-alpha",
+          "dataset": "mock",
+          "version": "v1",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "sourceAccountKey": "synthetic-alpha",
+          "label": "SYNTHETIC Growth account",
+          "maskedNumber": "****0001",
+          "currency": "USD"
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-001",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET /accounts?dataset=mock; returned ID resolves after reload."
+    },
+    {
+      "label": "Import compact SYNTHETIC daily report",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/reports/2030-12-10?dataset=mock",
+      "method": "PUT",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": null,
+        "sourceReportKey": "synthetic-report-2030-12-10",
+        "source": "normalized-file",
+        "date": "2030-12-10",
+        "timezone": "America/Los_Angeles",
+        "currency": "USD",
+        "retrievedAt": "2030-12-10T22:00:00Z",
+        "dataThrough": "2030-12-10T22:00:00Z",
+        "accountScope": [
+          "acct-synthetic-alpha"
+        ],
+        "accountResults": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "realizedPnl": "1250.00",
+            "fees": "2.00",
+            "feeTreatment": "included",
+            "filledOrderCount": 1,
+            "brokerClosingCount": 1
+          }
+        ],
+        "coverage": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "status": "complete",
+            "notes": [
+              "SYNTHETIC fixture; broker and ticker amounts intentionally differ."
+            ],
+            "assetClasses": [
+              "options"
+            ]
+          }
+        ],
+        "realizingHistory": [
+          {
+            "sourceId": "synthetic-close-01",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPXW",
+            "realizedAt": "2030-12-10T20:45:00Z",
+            "realizedPnl": "1225.00",
+            "kind": "close"
+          }
+        ],
+        "executions": [
+          {
+            "sourceId": "synthetic-fill-01",
+            "orderId": "synthetic-order-01",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPXW",
+            "assetClass": "options",
+            "executedAt": "2030-12-10T18:30:00Z",
+            "side": "sell",
+            "quantity": "1",
+            "price": "1.30",
+            "cashFlow": "130.00",
+            "contract": "SYNTHETIC SPXW call 7000 exp 2030-12-10",
+            "legRatio": "1"
+          }
+        ],
+        "pending": [],
+        "observations": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "observationDate": "2030-12-10",
+            "observedAt": "2030-12-10T22:00:00Z",
+            "retrievedAt": "2030-12-10T22:00:00Z",
+            "source": "synthetic",
+            "accountValue": "51250.123456",
+            "cash": "20000.123456",
+            "holdings": "31250.00",
+            "buyingPower": "18000.00",
+            "unrealizedPnl": "340.00",
+            "coverage": "complete",
+            "cashFlowCoverage": "unknown",
+            "cashFlows": [],
+            "estimateMethod": null,
+            "anchorDate": null
+          }
+        ],
+        "summaryMarkdown": "SYNTHETIC example only. Broker account total differs from returned ticker history by $25. No balancing trade is inferred."
+      },
+      "expectedStatus": 200,
+      "expectedResponseSchema": "ReportWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "report:mock:2030-12-10",
+          "dataset": "mock",
+          "version": "v1",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "snapshot": {
+            "expectedVersion": null,
+            "sourceReportKey": "synthetic-report-2030-12-10",
+            "source": "normalized-file",
+            "date": "2030-12-10",
+            "timezone": "America/Los_Angeles",
+            "currency": "USD",
+            "retrievedAt": "2030-12-10T22:00:00Z",
+            "dataThrough": "2030-12-10T22:00:00Z",
+            "accountScope": [
+              "acct-synthetic-alpha"
+            ],
+            "accountResults": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "realizedPnl": "1250.00",
+                "fees": "2.00",
+                "feeTreatment": "included",
+                "filledOrderCount": 1,
+                "brokerClosingCount": 1
+              }
+            ],
+            "coverage": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "status": "complete",
+                "notes": [
+                  "SYNTHETIC fixture; broker and ticker amounts intentionally differ."
+                ],
+                "assetClasses": [
+                  "options"
+                ]
+              }
+            ],
+            "realizingHistory": [
+              {
+                "sourceId": "synthetic-close-01",
+                "accountId": "acct-synthetic-alpha",
+                "ticker": "SPXW",
+                "realizedAt": "2030-12-10T20:45:00Z",
+                "realizedPnl": "1225.00",
+                "kind": "close"
+              }
+            ],
+            "executions": [
+              {
+                "sourceId": "synthetic-fill-01",
+                "orderId": "synthetic-order-01",
+                "accountId": "acct-synthetic-alpha",
+                "ticker": "SPXW",
+                "assetClass": "options",
+                "executedAt": "2030-12-10T18:30:00Z",
+                "side": "sell",
+                "quantity": "1",
+                "price": "1.30",
+                "cashFlow": "130.00",
+                "contract": "SYNTHETIC SPXW call 7000 exp 2030-12-10",
+                "legRatio": "1"
+              }
+            ],
+            "pending": [],
+            "observations": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "observationDate": "2030-12-10",
+                "observedAt": "2030-12-10T22:00:00Z",
+                "retrievedAt": "2030-12-10T22:00:00Z",
+                "source": "synthetic",
+                "accountValue": "51250.123456",
+                "cash": "20000.123456",
+                "holdings": "31250.00",
+                "buyingPower": "18000.00",
+                "unrealizedPnl": "340.00",
+                "coverage": "complete",
+                "cashFlowCoverage": "unknown",
+                "cashFlows": [],
+                "estimateMethod": null,
+                "anchorDate": null
+              }
+            ],
+            "summaryMarkdown": "SYNTHETIC example only. Broker account total differs from returned ticker history by $25. No balancing trade is inferred."
+          },
+          "reconciliation": [
+            {
+              "accountId": "acct-synthetic-alpha",
+              "brokerRealizedPnl": "1250.00",
+              "tickerRealizedPnl": "1225.00",
+              "difference": "25.00"
+            }
+          ],
+          "datasetRevision": 2
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-001",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET same report and summary for date; $1250 account total, $1225 SPX family, $25 discrepancy; chart opens report."
+    },
+    {
+      "label": "Create SYNTHETIC financial goal",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/goals?dataset=mock",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": null,
+        "definition": {
+          "title": "SYNTHETIC SPX profit target",
+          "kind": "profit",
+          "startDate": "2030-12-10",
+          "deadline": "2030-12-31",
+          "accountId": "acct-synthetic-alpha",
+          "ticker": "SPX",
+          "target": "60000.00",
+          "baseline": "0.00",
+          "baselineSource": "none",
+          "baselineObservationId": null,
+          "boxSize": "1000.00",
+          "currency": "USD"
+        }
+      },
+      "expectedStatus": 201,
+      "expectedResponseSchema": "GoalWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "goal-synthetic-spx",
+          "dataset": "mock",
+          "version": "v1",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "definition": {
+            "title": "SYNTHETIC SPX profit target",
+            "kind": "profit",
+            "startDate": "2030-12-10",
+            "deadline": "2030-12-31",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPX",
+            "target": "60000.00",
+            "baseline": "0.00",
+            "baselineSource": "none",
+            "baselineObservationId": null,
+            "boxSize": "1000.00",
+            "currency": "USD"
+          },
+          "status": "active",
+          "achievement": null,
+          "progress": {
+            "current": "1225.00",
+            "latestValue": null,
+            "required": "60000.00",
+            "completedBoxes": 1,
+            "totalBoxes": 60,
+            "partialBoxFraction": 0.225,
+            "visibleBoxes": 20,
+            "through": "2030-12-10T22:00:00Z",
+            "complete": true,
+            "pendingCount": 0,
+            "missingDates": [],
+            "reconciliationWarning": true,
+            "datasetRevision": 3
+          }
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-001",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET goals; target/box count persist; server derives $1225 and one checked box."
+    },
+    {
+      "label": "Edit SYNTHETIC goal using current version",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/goals/goal-synthetic-spx?dataset=mock",
+      "method": "PATCH",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": "v1",
+        "definition": {
+          "title": "SYNTHETIC SPX revised title",
+          "kind": "profit",
+          "startDate": "2030-12-10",
+          "deadline": "2030-12-31",
+          "accountId": "acct-synthetic-alpha",
+          "ticker": "SPX",
+          "target": "60000.00",
+          "baseline": "0.00",
+          "baselineSource": "none",
+          "baselineObservationId": null,
+          "boxSize": "1000.00",
+          "currency": "USD"
+        }
+      },
+      "expectedStatus": 200,
+      "expectedResponseSchema": "GoalWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "goal-synthetic-spx",
+          "dataset": "mock",
+          "version": "v2",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "definition": {
+            "title": "SYNTHETIC SPX revised title",
+            "kind": "profit",
+            "startDate": "2030-12-10",
+            "deadline": "2030-12-31",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPX",
+            "target": "60000.00",
+            "baseline": "0.00",
+            "baselineSource": "none",
+            "baselineObservationId": null,
+            "boxSize": "1000.00",
+            "currency": "USD"
+          },
+          "status": "active",
+          "achievement": null,
+          "progress": {
+            "current": "1225.00",
+            "latestValue": null,
+            "required": "60000.00",
+            "completedBoxes": 1,
+            "totalBoxes": 60,
+            "partialBoxFraction": 0.225,
+            "visibleBoxes": 20,
+            "through": "2030-12-10T22:00:00Z",
+            "complete": true,
+            "pendingCount": 0,
+            "missingDates": [],
+            "reconciliationWarning": true,
+            "datasetRevision": 3
+          }
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-004",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET goals; v2 and new title persist. Retry original key replays without another revision."
+    },
+    {
+      "label": "Separate SYNTHETIC report note",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/notes?dataset=mock",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": null,
+        "reportDate": "2030-12-10",
+        "text": "SYNTHETIC note: review entry timing; source execution cash flow is not realized profit."
+      },
+      "expectedStatus": 201,
+      "expectedResponseSchema": "NoteWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "note-synthetic-review",
+          "dataset": "mock",
+          "version": "v1",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "reportDate": "2030-12-10",
+          "text": "SYNTHETIC note: review entry timing; source execution cash flow is not realized profit."
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-005",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET notes for reportDate; report refresh leaves note unchanged."
+    },
+    {
+      "label": "Replace SYNTHETIC report without converting failure to zero",
+      "synthetic": true,
+      "endpoint": "/api/apps/robinhood-tracker/v1/reports/2030-12-10?dataset=mock",
+      "method": "PUT",
+      "headers": {
+        "Authorization": "Bearer <SCOPED_AGENT_TOKEN>",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "<STABLE_LOGICAL_COMMAND_KEY>"
+      },
+      "body": {
+        "expectedVersion": "v1",
+        "sourceReportKey": "synthetic-report-2030-12-10",
+        "source": "agent-import",
+        "date": "2030-12-10",
+        "timezone": "America/Los_Angeles",
+        "currency": "USD",
+        "retrievedAt": "2030-12-10T22:00:00Z",
+        "dataThrough": "2030-12-10T22:00:00Z",
+        "accountScope": [
+          "acct-synthetic-alpha"
+        ],
+        "accountResults": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "realizedPnl": null,
+            "fees": "2.00",
+            "feeTreatment": "included",
+            "filledOrderCount": 1,
+            "brokerClosingCount": 1
+          }
+        ],
+        "coverage": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "status": "unavailable",
+            "notes": [
+              "SYNTHETIC retrieval failure; unknown realized gain."
+            ],
+            "assetClasses": [
+              "options"
+            ]
+          }
+        ],
+        "realizingHistory": [
+          {
+            "sourceId": "synthetic-close-01",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPXW",
+            "realizedAt": "2030-12-10T20:45:00Z",
+            "realizedPnl": "1225.00",
+            "kind": "close"
+          }
+        ],
+        "executions": [
+          {
+            "sourceId": "synthetic-fill-01",
+            "orderId": "synthetic-order-01",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPXW",
+            "assetClass": "options",
+            "executedAt": "2030-12-10T18:30:00Z",
+            "side": "sell",
+            "quantity": "1",
+            "price": "1.30",
+            "cashFlow": "130.00",
+            "contract": "SYNTHETIC SPXW call 7000 exp 2030-12-10",
+            "legRatio": "1"
+          }
+        ],
+        "pending": [
+          {
+            "sourceId": "synthetic-pending-01",
+            "accountId": "acct-synthetic-alpha",
+            "ticker": "SPXW",
+            "kind": "expiration",
+            "quantity": "1",
+            "note": "SYNTHETIC broker posting not yet confirmed."
+          }
+        ],
+        "observations": [
+          {
+            "accountId": "acct-synthetic-alpha",
+            "observationDate": "2030-12-10",
+            "observedAt": "2030-12-10T22:00:00Z",
+            "retrievedAt": "2030-12-10T22:00:00Z",
+            "source": "synthetic",
+            "accountValue": "51250.123456",
+            "cash": "20000.123456",
+            "holdings": "31250.00",
+            "buyingPower": "18000.00",
+            "unrealizedPnl": "340.00",
+            "coverage": "complete",
+            "cashFlowCoverage": "unknown",
+            "cashFlows": [],
+            "estimateMethod": null,
+            "anchorDate": null
+          }
+        ],
+        "summaryMarkdown": "SYNTHETIC example only. Broker account total differs from returned ticker history by $25. No balancing trade is inferred."
+      },
+      "expectedStatus": 200,
+      "expectedResponseSchema": "ReportWrite",
+      "expectedResponse": {
+        "data": {
+          "id": "report:mock:2030-12-10",
+          "dataset": "mock",
+          "version": "v2",
+          "actorId": "agent-synthetic",
+          "createdAt": "2030-12-10T22:00:00Z",
+          "updatedAt": "2030-12-10T22:00:00Z",
+          "deletedAt": null,
+          "snapshot": {
+            "expectedVersion": "v1",
+            "sourceReportKey": "synthetic-report-2030-12-10",
+            "source": "agent-import",
+            "date": "2030-12-10",
+            "timezone": "America/Los_Angeles",
+            "currency": "USD",
+            "retrievedAt": "2030-12-10T22:00:00Z",
+            "dataThrough": "2030-12-10T22:00:00Z",
+            "accountScope": [
+              "acct-synthetic-alpha"
+            ],
+            "accountResults": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "realizedPnl": null,
+                "fees": "2.00",
+                "feeTreatment": "included",
+                "filledOrderCount": 1,
+                "brokerClosingCount": 1
+              }
+            ],
+            "coverage": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "status": "unavailable",
+                "notes": [
+                  "SYNTHETIC retrieval failure; unknown realized gain."
+                ],
+                "assetClasses": [
+                  "options"
+                ]
+              }
+            ],
+            "realizingHistory": [
+              {
+                "sourceId": "synthetic-close-01",
+                "accountId": "acct-synthetic-alpha",
+                "ticker": "SPXW",
+                "realizedAt": "2030-12-10T20:45:00Z",
+                "realizedPnl": "1225.00",
+                "kind": "close"
+              }
+            ],
+            "executions": [
+              {
+                "sourceId": "synthetic-fill-01",
+                "orderId": "synthetic-order-01",
+                "accountId": "acct-synthetic-alpha",
+                "ticker": "SPXW",
+                "assetClass": "options",
+                "executedAt": "2030-12-10T18:30:00Z",
+                "side": "sell",
+                "quantity": "1",
+                "price": "1.30",
+                "cashFlow": "130.00",
+                "contract": "SYNTHETIC SPXW call 7000 exp 2030-12-10",
+                "legRatio": "1"
+              }
+            ],
+            "pending": [
+              {
+                "sourceId": "synthetic-pending-01",
+                "accountId": "acct-synthetic-alpha",
+                "ticker": "SPXW",
+                "kind": "expiration",
+                "quantity": "1",
+                "note": "SYNTHETIC broker posting not yet confirmed."
+              }
+            ],
+            "observations": [
+              {
+                "accountId": "acct-synthetic-alpha",
+                "observationDate": "2030-12-10",
+                "observedAt": "2030-12-10T22:00:00Z",
+                "retrievedAt": "2030-12-10T22:00:00Z",
+                "source": "synthetic",
+                "accountValue": "51250.123456",
+                "cash": "20000.123456",
+                "holdings": "31250.00",
+                "buyingPower": "18000.00",
+                "unrealizedPnl": "340.00",
+                "coverage": "complete",
+                "cashFlowCoverage": "unknown",
+                "cashFlows": [],
+                "estimateMethod": null,
+                "anchorDate": null
+              }
+            ],
+            "summaryMarkdown": "SYNTHETIC example only. Broker account total differs from returned ticker history by $25. No balancing trade is inferred."
+          },
+          "reconciliation": [
+            {
+              "accountId": "acct-synthetic-alpha",
+              "brokerRealizedPnl": null,
+              "tickerRealizedPnl": "1225.00",
+              "difference": null
+            }
+          ],
+          "datasetRevision": 4
+        },
+        "receipt": {
+          "commandId": "cmd-synthetic-006",
+          "actorId": "agent-synthetic",
+          "recordedAt": "2030-12-10T22:00:00Z",
+          "replayed": false
+        }
+      },
+      "verifyPersistence": "GET report returns null broker total/incomplete coverage and pending item; summary completeTotal null. Notes persist; prior revision retained."
+    }
+  ],
+  "calculationRules": {
+    "sourceFields": [
+      "accountResults.realizedPnl",
+      "realizingHistory.realizedPnl",
+      "executions.price",
+      "observations.accountValue"
+    ],
+    "serverCalculatedFields": [
+      "reconciliation",
+      "goal.progress",
+      "summary.completeTotal"
+    ],
+    "sourceDecimalPrecision": "51250.123456 remains original; display rounds to $51,250.12 only after sum."
+  },
+  "exampleClock": "Expected projections assume server asOf=2030-12-10; synthetic fixture clock, not the actual current date."
+}
